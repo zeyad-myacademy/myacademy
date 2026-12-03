@@ -415,6 +415,56 @@
           return session;
         });
     }
+    function normalizeEmail(e) { return (e || "").trim().toLowerCase(); }
+    function pageReturnUrl() {
+      try { return window.location.origin + window.location.pathname; } catch (e) { return undefined; }
+    }
+    function requestPasswordReset(email) {
+      var body = { email: email };
+      var rt = pageReturnUrl();
+      if (rt) body.redirect_to = rt;
+      return authPost("/recover", body);
+    }
+    function authGetUser(token) {
+      return fetch(AUTH + "/user", {
+        headers: { apikey: SUPABASE_PUBLISHABLE_KEY, Authorization: "Bearer " + token }
+      }).then(function (res) {
+        return res.json().catch(function () { return null; }).then(function (data) {
+          if (!res.ok) throw new Error(sbErrorMessage(data, res.status));
+          return data;
+        });
+      });
+    }
+    function authUpdatePassword(token, newPassword) {
+      return fetch(AUTH + "/user", {
+        method: "PUT",
+        headers: { apikey: SUPABASE_PUBLISHABLE_KEY, Authorization: "Bearer " + token, "Content-Type": "application/json" },
+        body: JSON.stringify({ password: newPassword })
+      }).then(function (res) {
+        return res.json().catch(function () { return null; }).then(function (data) {
+          if (!res.ok) throw new Error(sbErrorMessage(data, res.status));
+          return data;
+        });
+      });
+    }
+    /* Supabase sends confirmation / password-recovery links back to the
+       page with the tokens in the URL hash. Without reading them here the
+       links did nothing at all — the root of the stuck-login loop. */
+    function parseAuthHash() {
+      var out = {};
+      var h = window.location.hash || "";
+      if (h.length < 2) return out;
+      h.slice(1).split("&").forEach(function (pair) {
+        var i = pair.indexOf("=");
+        if (i > 0) {
+          try { out[decodeURIComponent(pair.slice(0, i))] = decodeURIComponent(pair.slice(i + 1)); } catch (e) { /* malformed pair */ }
+        }
+      });
+      return out;
+    }
+    function clearAuthHash() {
+      try { window.history.replaceState(null, "", window.location.pathname + window.location.search); } catch (e) { /* no-op */ }
+    }
     function signOutRemote() {
       var s = loadSessionSync();
       var p = s ? authPost("/logout", {}, s.accessToken).catch(function () {}) : Promise.resolve();
@@ -906,7 +956,7 @@
     }
     function authErrorText(e) {
       var msg = e instanceof Error ? e.message : "";
-      if (/invalid login credentials/i.test(msg)) return "البريد الإلكتروني أو كلمة المرور غير صحيحة — راجعهم وجرّب تاني.";
+      if (/invalid login credentials/i.test(msg)) return "البريد الإلكتروني أو كلمة المرور غير صحيحة — راجعهم وجرّب تاني، أو دوس «نسيت كلمة المرور؟» تحت واعمل كلمة مرور جديدة.";
       if (/email not confirmed/i.test(msg)) return "حسابك لسه مش مفعّل — فعّل حسابك من رابط الإيميل الأول، وبعدين سجّل دخولك.";
       if (/already registered|already exists/i.test(msg)) return "الإيميل ده مسجّل قبل كده — جرّب تسجيل الدخول بيه.";
       if (/password should be at least/i.test(msg)) return "كلمة المرور لازم تكون 6 حروف على الأقل.";
@@ -943,6 +993,9 @@
       authError: "",
       authBusy: false,
       authDraft: {},
+      resetSent: false,
+      resetEmail: "",
+      recovery: null,
       /* dashboard ui */
       tab: "home",
       openLectureKey: null,
@@ -1289,23 +1342,48 @@
           + '<p class="dim" style="margin-top:.5rem;font-size:.9rem;line-height:1.9">بعتنا رسالة تأكيد على إيميلك <b style="color:var(--text)">' + esc(state.confirmEmail) + '</b>. افتح الرسالة ودوس رابط التأكيد، وبعدين ارجع سجّل دخولك من هنا.</p>'
           + '<button class="btn btn-accent" style="margin-top:1.25rem;width:100%" data-act="confirm-to-login">روح لتسجيل الدخول</button>'
           + '</section>';
+      } else if (state.resetSent) {
+        html += '<section class="card anim-tab" style="margin-top:1.5rem;padding:1.5rem;text-align:center">'
+          + '<p style="font-size:2.25rem" aria-hidden="true">✉️</p>'
+          + '<h2 style="margin-top:.75rem;font-size:1.25rem;font-weight:800">راجع إيميلك</h2>'
+          + '<p class="dim" style="margin-top:.5rem;font-size:.9rem;line-height:1.9">لو الإيميل <b style="color:var(--text)">' + esc(state.resetEmail) + '</b> مسجّل عندنا، هتوصلك رسالة فيها رابط تغيير كلمة المرور. افتح الرابط واختار كلمة مرور جديدة وهتدخل على طول. (الرابط صالح لمدة ساعة — ولو ملقيتش الرسالة بص في الـ Spam.)</p>'
+          + '<button class="btn btn-accent" style="margin-top:1.25rem;width:100%" data-act="confirm-to-login">روح لتسجيل الدخول</button>'
+          + '</section>';
       } else {
-        html += '<section class="card anim-tab" style="margin-top:1.5rem;padding:1.5rem">'
-          + '<div class="auth-tabs" role="tablist" aria-label="الدخول أو إنشاء حساب">'
-          + '<button class="auth-tab' + (mode === "login" ? " on" : "") + '" role="tab" aria-selected="' + (mode === "login") + '" data-act="auth-mode" data-m="login">تسجيل الدخول</button>'
-          + '<button class="auth-tab' + (mode === "register" ? " on" : "") + '" role="tab" aria-selected="' + (mode === "register") + '" data-act="auth-mode" data-m="register">حساب جديد</button>'
-          + '</div>'
-          + '<form class="auth-form" id="auth-form" novalidate>';
+        html += '<section class="card anim-tab" style="margin-top:1.5rem;padding:1.5rem">';
+        if (mode === "login" || mode === "register") {
+          html += '<div class="auth-tabs" role="tablist" aria-label="الدخول أو إنشاء حساب">'
+            + '<button class="auth-tab' + (mode === "login" ? " on" : "") + '" role="tab" aria-selected="' + (mode === "login") + '" data-act="auth-mode" data-m="login">تسجيل الدخول</button>'
+            + '<button class="auth-tab' + (mode === "register" ? " on" : "") + '" role="tab" aria-selected="' + (mode === "register") + '" data-act="auth-mode" data-m="register">حساب جديد</button>'
+            + '</div>';
+        } else if (mode === "forgot") {
+          html += '<h2 style="font-size:1.15rem;font-weight:800;text-align:center">نسيت كلمة المرور؟</h2>'
+            + '<p class="dim" style="margin-top:.4rem;font-size:.85rem;line-height:1.8;text-align:center">اكتب إيميل حسابك وهنبعتلك رابط تختار منه كلمة مرور جديدة.</p>';
+        } else if (mode === "newpass") {
+          html += '<h2 style="font-size:1.15rem;font-weight:800;text-align:center">اختار كلمة مرور جديدة</h2>'
+            + '<p class="dim" style="margin-top:.4rem;font-size:.85rem;line-height:1.8;text-align:center">اكتب كلمة المرور الجديدة مرتين، وهتدخل لوحتك على طول بعد الحفظ.</p>';
+        }
+        html += '<form class="auth-form" id="auth-form" novalidate>';
         if (mode === "register") {
           html += '<div><label class="flabel" for="auth-name">الاسم الكامل</label>'
             + '<input id="auth-name" class="input" type="text" maxlength="60" placeholder="مثال: زياد محمد" autocomplete="name" value="' + esc(state.authDraft.name || "") + '" /></div>'
             + '<div><label class="flabel" for="auth-username">اسم المستخدم</label>'
             + '<input id="auth-username" class="input" type="text" maxlength="30" placeholder="zeyad" dir="ltr" autocomplete="username" value="' + esc(state.authDraft.username || "") + '" /></div>';
         }
-        html += '<div><label class="flabel" for="auth-email">البريد الإلكتروني</label>'
-          + '<input id="auth-email" class="input" type="email" maxlength="120" placeholder="name@email.com" dir="ltr" autocomplete="email" value="' + esc(state.authDraft.email || "") + '" /></div>'
-          + '<div><label class="flabel" for="auth-password">كلمة المرور</label>'
-          + '<input id="auth-password" class="input" type="password" maxlength="72" placeholder="' + (mode === "register" ? "6 حروف على الأقل" : "كلمة المرور بتاعتك") + '" dir="ltr" autocomplete="' + (mode === "register" ? "new-password" : "current-password") + '" value="' + esc(state.authDraft.password || "") + '" /></div>';
+        if (mode !== "newpass") {
+          html += '<div><label class="flabel" for="auth-email">البريد الإلكتروني</label>'
+            + '<input id="auth-email" class="input" type="email" maxlength="120" placeholder="name@email.com" dir="ltr" autocomplete="email" value="' + esc(state.authDraft.email || "") + '" /></div>';
+        }
+        if (mode === "login" || mode === "register") {
+          html += '<div><label class="flabel" for="auth-password">كلمة المرور</label>'
+            + '<input id="auth-password" class="input" type="password" maxlength="72" placeholder="' + (mode === "register" ? "6 حروف على الأقل" : "كلمة المرور بتاعتك") + '" dir="ltr" autocomplete="' + (mode === "register" ? "new-password" : "current-password") + '" value="' + esc(state.authDraft.password || "") + '" /></div>';
+        }
+        if (mode === "newpass") {
+          html += '<div><label class="flabel" for="auth-password">كلمة المرور الجديدة</label>'
+            + '<input id="auth-password" class="input" type="password" maxlength="72" placeholder="6 حروف على الأقل" dir="ltr" autocomplete="new-password" /></div>'
+            + '<div><label class="flabel" for="auth-password2">تأكيد كلمة المرور الجديدة</label>'
+            + '<input id="auth-password2" class="input" type="password" maxlength="72" placeholder="اكتبها تاني زي ما هي" dir="ltr" autocomplete="new-password" /></div>';
+        }
         if (mode === "register") {
           html += '<div><label class="flabel" for="auth-phone">رقم الموبايل</label>'
             + '<input id="auth-phone" class="input" type="tel" maxlength="20" placeholder="01xxxxxxxxx" dir="ltr" autocomplete="tel" value="' + esc(state.authDraft.phone || "") + '" /></div>'
@@ -1320,12 +1398,21 @@
         }
         if (state.authError) html += '<p class="err">' + esc(state.authError) + '</p>';
         html += '<button type="submit" class="btn btn-accent" style="width:100%"' + (state.authBusy ? " disabled" : "") + '>'
-          + (state.authBusy ? "جاري التنفيذ…" : (mode === "login" ? "تسجيل الدخول" : "إنشاء الحساب")) + '</button>'
+          + (state.authBusy ? "جاري التنفيذ…" : (mode === "login" ? "تسجيل الدخول" : mode === "register" ? "إنشاء الحساب" : mode === "forgot" ? "ابعت رابط تغيير كلمة المرور" : "حفظ كلمة المرور الجديدة ودخول")) + '</button>'
           + '</form>'
+          + (mode === "login"
+            ? '<p style="margin-top:.9rem;text-align:center"><button class="accent" style="font-size:.85rem;font-weight:600" data-act="forgot">نسيت كلمة المرور؟</button></p>'
+            : (mode === "forgot" || mode === "newpass"
+              ? '<p style="margin-top:.9rem;text-align:center"><button class="accent" style="font-size:.85rem;font-weight:600" data-act="auth-mode" data-m="login">→ رجوع لتسجيل الدخول</button></p>'
+              : ""))
           + '<p class="dim" style="margin-top:1rem;text-align:center;font-size:.75rem;line-height:1.7">'
           + (mode === "login"
             ? "لسه معندكش حساب؟ دوس «حساب جديد» واعمل حسابك في ثواني."
-            : "بعد إنشاء الحساب هتوصلك رسالة تأكيد على إيميلك — فعّل حسابك منها وبعدين سجّل دخولك.")
+            : mode === "register"
+            ? "بعد إنشاء الحساب هتوصلك رسالة تأكيد على إيميلك — فعّل حسابك منها وبعدين سجّل دخولك."
+            : mode === "forgot"
+            ? "الرابط اللي هيوصلك صالح لمدة ساعة واحدة، وبيتستخدم مرة واحدة بس."
+            : "بعد الحفظ هتدخل لوحتك على طول بكلمة المرور الجديدة.")
           + '</p></section>';
       }
       html += '</div>';
@@ -2118,6 +2205,8 @@
       state.authMode = mode;
       state.authError = "";
       state.confirmSent = false;
+      state.resetSent = false;
+      state.recovery = null;
       state.view = "auth";
       render();
       window.scrollTo({ top: 0 });
@@ -2346,9 +2435,17 @@
       } else if (act === "auth-mode") {
         state.authMode = target.getAttribute("data-m");
         state.authError = "";
+        state.resetSent = false;
+        if (state.authMode !== "newpass") state.recovery = null;
+        render();
+      } else if (act === "forgot") {
+        state.authMode = "forgot";
+        state.authError = "";
+        state.resetSent = false;
         render();
       } else if (act === "confirm-to-login") {
         state.confirmSent = false;
+        state.resetSent = false;
         state.authMode = "login";
         state.authError = "";
         render();
@@ -2608,9 +2705,58 @@
       if (form.id === "auth-form") {
         ev.preventDefault();
         if (state.authBusy) return;
-        var email = (document.getElementById("auth-email").value || "").trim();
-        var password = document.getElementById("auth-password").value || "";
+        var emailEl = document.getElementById("auth-email");
+        var email = normalizeEmail(emailEl ? emailEl.value : "");
+        var pwEl = document.getElementById("auth-password");
+        var password = pwEl ? pwEl.value : "";
         state.authError = "";
+        if (state.authMode === "forgot") {
+          if (!email) { state.authError = "اكتب إيميل حسابك الأول."; render(); return; }
+          state.authBusy = true;
+          render();
+          requestPasswordReset(email).then(function () {
+            state.authBusy = false;
+            state.resetEmail = email;
+            state.resetSent = true;
+            render();
+          }).catch(function (e) {
+            state.authBusy = false;
+            state.authError = authErrorText(e);
+            render();
+          });
+          return;
+        }
+        if (state.authMode === "newpass") {
+          var pw2El = document.getElementById("auth-password2");
+          var password2 = pw2El ? pw2El.value : "";
+          if (!state.recovery) { state.authError = "رابط تغيير كلمة المرور مش صالح — اطلب رابط جديد من «نسيت كلمة المرور؟»."; render(); return; }
+          if (password.length < 6) { state.authError = "كلمة المرور لازم تكون 6 حروف على الأقل."; render(); return; }
+          if (password !== password2) { state.authError = "كلمة المرور وتأكيدها مش زي بعض — راجعهم وجرّب تاني."; render(); return; }
+          state.authBusy = true;
+          render();
+          var rec = state.recovery;
+          authUpdatePassword(rec.accessToken, password).then(function () {
+            return authGetUser(rec.accessToken);
+          }).then(function (user) {
+            var session = toSession({
+              access_token: rec.accessToken,
+              refresh_token: rec.refreshToken,
+              expires_in: rec.expiresIn,
+              user: user
+            });
+            saveSession(session);
+            state.authBusy = false;
+            state.recovery = null;
+            handleSignedIn(session);
+          }).catch(function (e) {
+            state.authBusy = false;
+            state.authError = /expired|invalid/i.test(e instanceof Error ? e.message : "")
+              ? "رابط تغيير كلمة المرور انتهى أو اتستخدم قبل كده — اطلب رابط جديد من «نسيت كلمة المرور؟»."
+              : authErrorText(e);
+            render();
+          });
+          return;
+        }
         if (state.authMode === "login") {
           if (!email || !password) { state.authError = "اكتب إيميلك وكلمة المرور الأول."; render(); return; }
           state.authBusy = true;
@@ -2774,8 +2920,46 @@
     }
 
     /* ---------------- boot ---------------- */
+    /* Links from Supabase emails (account confirmation, password recovery)
+       land back here with tokens in the URL hash — consume them, then
+       scrub the hash so the tokens don't linger in the address bar. */
+    var authHash = parseAuthHash();
+    var hashHandled = false;
+    if (authHash.error_description || authHash.error) {
+      clearAuthHash();
+      state.view = "auth";
+      state.authMode = "login";
+      state.authError = "الرابط ده انتهت صلاحيته أو اتستخدم قبل كده — سجّل دخولك عادي، أو اطلب رابط جديد من «نسيت كلمة المرور؟».";
+      hashHandled = true;
+    } else if (authHash.access_token && authHash.refresh_token) {
+      clearAuthHash();
+      hashHandled = true;
+      if (authHash.type === "recovery") {
+        state.recovery = {
+          accessToken: authHash.access_token,
+          refreshToken: authHash.refresh_token,
+          expiresIn: Number(authHash.expires_in) || 3600
+        };
+        state.view = "auth";
+        state.authMode = "newpass";
+        state.authError = "";
+      } else {
+        /* Confirmation / magic link: turn the hash tokens into a session. */
+        authGetUser(authHash.access_token).then(function (user) {
+          var session = toSession({
+            access_token: authHash.access_token,
+            refresh_token: authHash.refresh_token,
+            expires_in: Number(authHash.expires_in) || 3600,
+            user: user
+          });
+          saveSession(session);
+          handleSignedIn(session);
+        }).catch(function () { /* link unusable — normal login still works */ });
+      }
+    }
     render();
     currentSession().then(function (s) {
+      if (state.recovery) { render(); return; }
       state.session = s;
       render();
       if (s) loadStudent();
