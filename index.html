@@ -1,14 +1,6 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
   <head>
-<link rel="manifest" href="/manifest.json">
-<meta name="theme-color" content="#0b3b39">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="MyAcademy">
-<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
-
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
@@ -275,6 +267,17 @@
       .empty-box { border-radius: 1.5rem; border: 1px dashed var(--border); background: color-mix(in srgb, var(--surface) 60%, transparent); padding: 1.5rem; text-align: center; font-size: .9rem; color: var(--dim); }
       .set-row { display: flex; align-items: center; justify-content: space-between; gap: .75rem; border-radius: 1rem; background: var(--surface-alt); padding: .75rem 1rem; font-size: .9rem; color: var(--dim); }
       .set-row b { color: var(--text); font-weight: 600; }
+
+      /* ---------- owner panel ---------- */
+      .admin-table { width: 100%; border-collapse: collapse; font-size: .85rem; }
+      .admin-table th, .admin-table td { padding: .6rem .5rem; text-align: start; border-bottom: 1px solid var(--border); vertical-align: top; }
+      .admin-table th { font-weight: 700; color: var(--dim); font-size: .75rem; }
+      .admin-table-wrap { display: none; }
+      .admin-cards { display: grid; gap: .75rem; }
+      @media (min-width: 768px) { .admin-table-wrap { display: block; } .admin-cards { display: none; } }
+      .admin-item { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; border-radius: 1rem; background: var(--surface-alt); padding: .75rem 1rem; font-size: .9rem; }
+      .btn-danger { border: 1px solid var(--red); color: var(--red); background: var(--surface); }
+      .confirm-box { border-radius: 1rem; border: 1px solid var(--red); background: color-mix(in srgb, var(--red) 8%, var(--surface)); padding: 1rem; }
 
       /* ---------- motion ---------- */
       @keyframes floatY { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
@@ -604,7 +607,7 @@
           profile: {
             name: p.full_name, username: p.username || "", grade: p.grade || "",
             bio: p.bio || "", phone: p.phone || "", parentPhone: p.parent_phone || "",
-            email: session.email
+            email: session.email, role: p.role || "student", createdAt: p.created_at || ""
           },
           enrollments: r[1].map(function (e) { return { packageKey: e.package_id, enrolledAt: e.activated_at }; }),
           lectures: r[2].map(function (l) { return { lectureKey: l.lecture_id, watched: l.watched, saved: l.saved }; }),
@@ -696,6 +699,86 @@
         body: { user_id: userId, role: role, message: message },
         prefer: "return=minimal"
       });
+    }
+
+    /* ---------------- owner (admin) data — RLS returns all rows
+       only when the signed-in profile has role = 'admin' -------- */
+    function isAdmin() {
+      return !!(state.student && state.student.profile && state.student.profile.role === "admin");
+    }
+    function fetchAdminStudents() {
+      return Promise.all([
+        rest("profiles?select=id,full_name,username,grade,phone,role,created_at&order=created_at.desc"),
+        rest("enrollments?select=student_id,package_id"),
+        rest("lecture_progress?select=student_id,watched"),
+        rest("exam_attempts?select=student_id,score,total,created_at&order=created_at.desc"),
+        rest("homework_submissions?select=student_id")
+      ]).then(function (r) {
+        var byId = {};
+        r[0].forEach(function (p) {
+          byId[p.id] = {
+            id: p.id, name: p.full_name, username: p.username || "", grade: p.grade || "",
+            phone: p.phone || "", role: p.role || "student", createdAt: p.created_at,
+            enrollments: 0, watched: 0, attempts: 0, lastScore: null, hw: 0
+          };
+        });
+        r[1].forEach(function (e) { if (byId[e.student_id]) byId[e.student_id].enrollments++; });
+        r[2].forEach(function (l) { if (byId[l.student_id] && l.watched) byId[l.student_id].watched++; });
+        r[3].forEach(function (a) {
+          var s = byId[a.student_id];
+          if (!s) return;
+          s.attempts++;
+          if (!s.lastScore) s.lastScore = { score: a.score, total: a.total };
+        });
+        r[4].forEach(function (h) { if (byId[h.student_id]) byId[h.student_id].hw++; });
+        return r[0].map(function (p) { return byId[p.id]; });
+      });
+    }
+    function fetchAdminContent() {
+      return Promise.all([
+        rest("teachers?select=*&order=created_at.asc").catch(function () { return rest("teachers?select=*"); }),
+        rest("packages?select=*"),
+        rest("courses?select=*"),
+        rest("lectures?select=*&order=position.asc"),
+        rest("homework?select=*"),
+        rest("rooms?select=*")
+      ]).then(function (r) {
+        return { teachers: r[0], packages: r[1], courses: r[2], lectures: r[3], homework: r[4], rooms: r[5] };
+      });
+    }
+    function fetchAdminExams() {
+      return Promise.all([
+        rest("exams?select=*"),
+        rest("exam_questions?select=*&order=position.asc")
+      ]).then(function (r) { return { exams: r[0], questions: r[1] }; });
+    }
+    function fetchAdminPosts() {
+      return rest("posts?select=id,room_id,author_id,body,created_at&order=created_at.desc&limit=100")
+        .then(function (rows) {
+          var ids = [];
+          rows.forEach(function (r) { if (ids.indexOf(r.author_id) === -1) ids.push(r.author_id); });
+          var names = {};
+          var done = function () {
+            return rows.map(function (r) {
+              return { id: r.id, roomId: r.room_id, author: names[r.author_id] || "طالب", body: r.body, createdAt: r.created_at };
+            });
+          };
+          if (!ids.length) return done();
+          return rest("profiles?id=in.(" + ids.join(",") + ")&select=id,full_name")
+            .then(function (profiles) {
+              profiles.forEach(function (p) { names[p.id] = p.full_name; });
+              return done();
+            }).catch(function () { return done(); });
+        });
+    }
+    function adminCreate(table, body) {
+      return rest(table, { method: "POST", body: body, prefer: "return=minimal" });
+    }
+    function adminUpdate(table, id, body) {
+      return rest(table + "?id=eq." + id, { method: "PATCH", body: body, prefer: "return=minimal" });
+    }
+    function adminDelete(table, id) {
+      return rest(table + "?id=eq." + id, { method: "DELETE", prefer: "return=minimal" });
     }
 
     /* ---------------- AI assistant (built-in course knowledge) ---------------- */
@@ -892,7 +975,24 @@
       settingsSaved: false,
       settingsError: "",
       settingsBusy: false,
-      settingsSaveError: false
+      settingsSaveError: false,
+      /* owner panel ui */
+      adminTab: "students",
+      adminStudents: null,
+      adminStudentsLoading: false,
+      adminContent: null,
+      adminContentLoading: false,
+      adminExams: null,
+      adminQuestions: null,
+      adminExamsLoading: false,
+      adminPosts: null,
+      adminPostsLoading: false,
+      adminEditing: null, /* {table, id} */
+      adminDrafts: {}, /* per-table form values */
+      adminConfirm: null, /* {kind, table, id, label} */
+      adminMsg: "",
+      adminError: "",
+      adminBusy: false
     };
     try {
       var savedTheme = localStorage.getItem("myacademy.theme");
@@ -1264,6 +1364,10 @@
           + (t.key === "notifications" && st.unread > 0 ? '<span class="badge">' + st.unread + '</span>' : "")
           + '</button>';
       });
+      if (isAdmin()) {
+        html += '<button class="dash-tab' + (state.tab === "admin" ? " on" : "") + '" data-act="tab" data-t="admin" aria-pressed="' + (state.tab === "admin") + '" style="' + (state.tab === "admin" ? "" : "border-color:var(--teal);color:var(--teal-strong);font-weight:700") + '">'
+          + '<span aria-hidden="true">👑</span> لوحة المالك</button>';
+      }
       html += '</nav><main style="min-width:0"><div class="anim-tab" data-tabpane="' + state.tab + '">';
       if (state.tab === "home") html += dashHome(st, cat, enrolled, progress);
       else if (state.tab === "courses") html += dashCourses(st, cat, enrolled);
@@ -1274,6 +1378,7 @@
       else if (state.tab === "ai") html += dashAssistant();
       else if (state.tab === "notifications") html += dashNotifications(st);
       else if (state.tab === "settings") html += dashSettings(st);
+      else if (state.tab === "admin" && isAdmin()) html += dashAdmin(st, cat);
       html += '</div></main></div></div>';
       return html;
     }
@@ -1611,6 +1716,280 @@
       return html;
     }
 
+    /* ---------------- OWNER PANEL ---------------- */
+    function admVal(table, field, fallback) {
+      var d = state.adminDrafts[table] || {};
+      return d[field] != null ? d[field] : (fallback == null ? "" : fallback);
+    }
+    function admField(table, field, label, value, opts) {
+      opts = opts || {};
+      var v = admVal(table, field, value);
+      var id = "adm-" + table + "-" + field;
+      if (opts.type === "textarea") {
+        return '<div><label class="flabel" for="' + id + '">' + label + '</label>'
+          + '<textarea id="' + id + '" class="input adm-input" data-table="' + table + '" data-f="' + field + '" rows="2" maxlength="1000">' + esc(v) + '</textarea></div>';
+      }
+      if (opts.type === "select") {
+        var h = '<div><label class="flabel" for="' + id + '">' + label + '</label>'
+          + '<select id="' + id + '" class="input adm-input" data-table="' + table + '" data-f="' + field + '">';
+        (opts.options || []).forEach(function (o) {
+          h += '<option value="' + esc(o.value) + '"' + (String(o.value) === String(v) ? " selected" : "") + '>' + esc(o.label) + '</option>';
+        });
+        return h + '</select></div>';
+      }
+      if (opts.type === "checkbox") {
+        var on = v === true || v === "true" || v === 1;
+        return '<div style="display:flex;align-items:center;gap:.5rem;padding-top:1.6rem"><input id="' + id + '" type="checkbox" class="adm-input" data-table="' + table + '" data-f="' + field + '" style="width:1.1rem;height:1.1rem;accent-color:var(--accent)"' + (on ? " checked" : "") + ' /><label class="flabel" for="' + id + '">' + label + '</label></div>';
+      }
+      return '<div><label class="flabel" for="' + id + '">' + label + '</label>'
+        + '<input id="' + id + '" class="input adm-input" data-table="' + table + '" data-f="' + field + '" type="' + (opts.type || "text") + '"'
+        + (opts.dir ? ' dir="' + opts.dir + '"' : "") + (opts.max ? ' maxlength="' + opts.max + '"' : "")
+        + ' value="' + esc(v) + '" /></div>';
+    }
+    function admFormShell(table, title, fieldsHtml) {
+      var editing = state.adminEditing && state.adminEditing.table === table;
+      return '<form class="adm-form" data-table="' + table + '" style="margin-top:1rem;display:grid;gap:.75rem">'
+        + '<h4 style="font-weight:700;font-size:.95rem">' + (editing ? "تعديل: " : "إضافة جديد — ") + title + '</h4>'
+        + '<div style="display:grid;gap:.75rem">' + fieldsHtml + '</div>'
+        + '<div style="display:flex;gap:.5rem;flex-wrap:wrap">'
+        + '<button type="submit" class="btn btn-accent btn-sm"' + (state.adminBusy ? " disabled" : "") + '>' + (state.adminBusy ? "جاري الحفظ…" : (editing ? "حفظ التعديل" : "إضافة")) + '</button>'
+        + (editing ? '<button type="button" class="btn btn-outline btn-sm" data-act="admin-cancel-edit">إلغاء التعديل</button>' : "")
+        + '</div></form>';
+    }
+    function admActions(table, id, label) {
+      return '<span style="display:inline-flex;gap:.4rem;flex-shrink:0">'
+        + '<button type="button" class="btn btn-outline btn-sm" data-act="admin-edit" data-table="' + table + '" data-id="' + esc(id) + '">تعديل</button>'
+        + '<button type="button" class="btn btn-danger btn-sm" data-act="admin-ask-delete" data-table="' + table + '" data-id="' + esc(id) + '" data-label="' + esc(label) + '">حذف</button></span>';
+    }
+    function dashAdmin(st, cat) {
+      var tabs = [
+        { key: "students", label: "الطلاب" },
+        { key: "content", label: "إدارة المحتوى" },
+        { key: "exams", label: "الامتحانات" },
+        { key: "community", label: "إشراف المجتمع" }
+      ];
+      var html = '<div class="stack"><div class="row-between"><h2 style="font-size:1.25rem;font-weight:800">👑 لوحة المالك</h2>'
+        + '<span class="pill pill-done">حساب مالك — ' + esc(st.profile.email) + '</span></div>'
+        + '<div class="room-tabs" role="tablist" aria-label="أقسام لوحة المالك">';
+      tabs.forEach(function (t) {
+        html += '<button class="chip ' + (state.adminTab === t.key ? "on" : "off") + '" style="flex-shrink:0" role="tab" aria-selected="' + (state.adminTab === t.key) + '" data-act="admin-tab" data-t="' + t.key + '">' + t.label + '</button>';
+      });
+      html += '</div>';
+      if (state.adminMsg) html += '<p class="soft-box" style="color:var(--teal-strong);font-weight:600;font-size:.9rem">✓ ' + esc(state.adminMsg) + '</p>';
+      if (state.adminError) html += '<p class="err soft-box">' + esc(state.adminError) + '</p>';
+      if (state.adminConfirm) {
+        var c = state.adminConfirm;
+        html += '<div class="confirm-box"><p style="font-weight:700">متأكد؟ هيتم حذف «' + esc(c.label) + '» نهائيًا ومش هينفع التراجع.</p>'
+          + '<div style="margin-top:.75rem;display:flex;gap:.5rem;flex-wrap:wrap">'
+          + '<button class="btn btn-sm" style="background:var(--red);color:#fff" data-act="admin-do-delete"' + (state.adminBusy ? " disabled" : "") + '>' + (state.adminBusy ? "جاري الحذف…" : "أيوه، احذف") + '</button>'
+          + '<button class="btn btn-outline btn-sm" data-act="admin-cancel-delete">إلغاء</button></div></div>';
+      }
+      if (state.adminTab === "students") html += adminStudentsHtml();
+      else if (state.adminTab === "content") html += adminContentHtml(cat);
+      else if (state.adminTab === "exams") html += adminExamsHtml();
+      else if (state.adminTab === "community") html += adminCommunityHtml(cat);
+      html += '</div>';
+      return html;
+    }
+    function adminStudentsHtml() {
+      var rows = state.adminStudents;
+      var html = '<section class="card" style="padding:1.25rem"><div class="row-between"><h3 style="font-weight:800">كل الطلاب المسجلين</h3>'
+        + '<button class="btn btn-outline btn-sm" data-act="admin-reload" data-t="students">تحديث</button></div>';
+      if (state.adminStudentsLoading || !rows) {
+        return html + '<p class="dim" style="margin-top:1rem;font-size:.9rem">جاري تحميل الطلاب…</p></section>';
+      }
+      if (!rows.length) return html + '<p class="empty-box" style="margin-top:1rem">مفيش طلاب مسجلين لسه.</p></section>';
+      html += '<p class="dim" style="margin-top:.5rem;font-size:.85rem">إجمالي الطلاب: ' + rows.length + '</p>'
+        + '<div class="admin-table-wrap"><table class="admin-table"><thead><tr>'
+        + '<th>الطالب</th><th>الصف</th><th>الموبايل</th><th>اشتراكات</th><th>محاضرات اتشافت</th><th>آخر امتحان</th><th>محاولات</th><th>واجبات</th><th>تاريخ التسجيل</th>'
+        + '</tr></thead><tbody>';
+      rows.forEach(function (s) {
+        html += '<tr><td><b>' + esc(s.name) + '</b>' + (s.role === "admin" ? ' <span class="pill pill-done">مالك</span>' : "")
+          + '<br/><span class="dim" dir="ltr">@' + esc(s.username) + '</span></td>'
+          + '<td>' + esc(s.grade) + '</td><td dir="ltr">' + esc(s.phone) + '</td>'
+          + '<td>' + s.enrollments + '</td><td>' + s.watched + '</td>'
+          + '<td>' + (s.lastScore ? s.lastScore.score + '/' + s.lastScore.total : "—") + '</td>'
+          + '<td>' + s.attempts + '</td><td>' + s.hw + '</td><td>' + fmtDate(s.createdAt) + '</td></tr>';
+      });
+      html += '</tbody></table></div><div class="admin-cards">';
+      rows.forEach(function (s) {
+        html += '<article class="soft-box"><p style="font-weight:700">' + esc(s.name) + (s.role === "admin" ? ' <span class="pill pill-done">مالك</span>' : "")
+          + ' <span class="dim" style="font-weight:400" dir="ltr">@' + esc(s.username) + '</span></p>'
+          + '<p class="dim" style="margin-top:.25rem;font-size:.85rem">' + esc(s.grade) + ' · <span dir="ltr">' + esc(s.phone) + '</span> · سجّل ' + fmtDate(s.createdAt) + '</p>'
+          + '<p style="margin-top:.4rem;font-size:.85rem">اشتراكات: <b>' + s.enrollments + '</b> · محاضرات: <b>' + s.watched + '</b> · واجبات: <b>' + s.hw + '</b> · امتحانات: <b>' + s.attempts + '</b>'
+          + (s.lastScore ? ' (آخر نتيجة ' + s.lastScore.score + '/' + s.lastScore.total + ')' : "") + '</p></article>';
+      });
+      html += '</div></section>';
+      return html;
+    }
+    function adminContentHtml(cat) {
+      var c = state.adminContent;
+      var html = '<div class="stack">';
+      if (state.adminContentLoading || !c) {
+        return html + '<section class="card" style="padding:1.25rem"><p class="dim" style="font-size:.9rem">جاري تحميل المحتوى…</p></section></div>';
+      }
+      var teacherOpts = [{ value: "", label: "— من غير مدرس —" }].concat(c.teachers.map(function (t) { return { value: t.id, label: arabicName(t.name) + " — " + t.subject }; }));
+      var packageOpts = [{ value: "", label: "— من غير باقة —" }].concat(c.packages.map(function (p) { return { value: p.id, label: p.name }; }));
+      var courseOpts = [{ value: "", label: "— اختار الكورس —" }].concat(c.courses.map(function (x) { return { value: x.id, label: x.title }; }));
+      var ed = function (table) { return state.adminEditing && state.adminEditing.table === table ? state.adminEditing.row : null; };
+      /* teachers */
+      html += '<section class="card" style="padding:1.25rem"><div class="row-between"><h3 style="font-weight:800">المدرسون (' + c.teachers.length + ')</h3>'
+        + '<button class="btn btn-outline btn-sm" data-act="admin-reload" data-t="content">تحديث</button></div><div style="margin-top:.75rem;display:grid;gap:.5rem">';
+      c.teachers.forEach(function (t) {
+        html += '<div class="admin-item"><span><b>' + esc(arabicName(t.name)) + '</b> <span class="dim">· ' + esc(t.subject) + ' · ' + esc((t.grades || []).join("، ")) + '</span></span>' + admActions("teachers", t.id, arabicName(t.name)) + '</div>';
+      });
+      if (!c.teachers.length) html += '<p class="dim" style="font-size:.9rem">مفيش مدرسين.</p>';
+      var et = ed("teachers");
+      html += admFormShell("teachers", "مدرس", 
+          admField("teachers", "name", "الاسم (إنجليزي | عربي)", et ? et.name : "", { max: 120 })
+        + admField("teachers", "slug", "المعرّف (slug)", et ? et.slug : "", { dir: "ltr", max: 60 })
+        + admField("teachers", "subject", "المادة", et ? et.subject : "", { max: 80 })
+        + admField("teachers", "grades", "الصفوف (افصل بينها بفاصلة)", et ? (et.grades || []).join(", ") : "")
+        + admField("teachers", "bio", "نبذة", et ? et.bio : "", { type: "textarea" }))
+        + '</section>';
+      /* packages */
+      html += '<section class="card" style="padding:1.25rem"><h3 style="font-weight:800">الباقات (' + c.packages.length + ')</h3><div style="margin-top:.75rem;display:grid;gap:.5rem">';
+      c.packages.forEach(function (p) {
+        html += '<div class="admin-item"><span><b>' + esc(p.name) + '</b> <span class="dim">· ' + esc(p.grade || "") + ' · ' + (p.is_free ? "مجانية" : p.price + " جنيه") + '</span></span>' + admActions("packages", p.id, p.name) + '</div>';
+      });
+      if (!c.packages.length) html += '<p class="dim" style="font-size:.9rem">مفيش باقات.</p>';
+      var ep = ed("packages");
+      html += admFormShell("packages", "باقة",
+          admField("packages", "name", "اسم الباقة", ep ? ep.name : "", { max: 120 })
+        + admField("packages", "teacher_id", "المدرس", ep ? ep.teacher_id : "", { type: "select", options: teacherOpts })
+        + admField("packages", "grade", "الصف الدراسي", ep ? ep.grade : "", { type: "select", options: [{ value: "", label: "—" }].concat(ALL_GRADES.map(function (g) { return { value: g, label: g }; })) })
+        + admField("packages", "price", "السعر (جنيه)", ep ? ep.price : 0, { type: "number", dir: "ltr" })
+        + admField("packages", "is_free", "باقة مجانية", ep ? ep.is_free : true, { type: "checkbox" })
+        + admField("packages", "duration_label", "المدة", ep ? ep.duration_label : "بدون انتهاء", { max: 80 })
+        + admField("packages", "description", "الوصف", ep ? ep.description : "", { type: "textarea" }))
+        + '</section>';
+      /* courses */
+      html += '<section class="card" style="padding:1.25rem"><h3 style="font-weight:800">الكورسات (' + c.courses.length + ')</h3><div style="margin-top:.75rem;display:grid;gap:.5rem">';
+      c.courses.forEach(function (x) {
+        html += '<div class="admin-item"><span><b>' + esc(x.title) + '</b></span>' + admActions("courses", x.id, x.title) + '</div>';
+      });
+      if (!c.courses.length) html += '<p class="dim" style="font-size:.9rem">مفيش كورسات.</p>';
+      var ec = ed("courses");
+      html += admFormShell("courses", "كورس",
+          admField("courses", "title", "عنوان الكورس", ec ? ec.title : "", { max: 160 })
+        + admField("courses", "package_id", "الباقة", ec ? ec.package_id : "", { type: "select", options: packageOpts })
+        + admField("courses", "teacher_id", "المدرس", ec ? ec.teacher_id : "", { type: "select", options: teacherOpts })
+        + admField("courses", "description", "الوصف", ec ? ec.description : "", { type: "textarea" }))
+        + '</section>';
+      /* lectures */
+      html += '<section class="card" style="padding:1.25rem"><h3 style="font-weight:800">المحاضرات (' + c.lectures.length + ')</h3><div style="margin-top:.75rem;display:grid;gap:.5rem">';
+      c.lectures.forEach(function (l) {
+        var courseTitle = (c.courses.filter(function (x) { return x.id === l.course_id; })[0] || {}).title || "";
+        html += '<div class="admin-item"><span><b>' + esc(l.title) + '</b> <span class="dim">· ' + esc(courseTitle) + ' · ' + l.duration_min + ' دقيقة · ترتيب ' + l.position + '</span></span>' + admActions("lectures", l.id, l.title) + '</div>';
+      });
+      if (!c.lectures.length) html += '<p class="dim" style="font-size:.9rem">مفيش محاضرات.</p>';
+      var el2 = ed("lectures");
+      html += admFormShell("lectures", "محاضرة",
+          admField("lectures", "title", "عنوان المحاضرة", el2 ? el2.title : "", { max: 200 })
+        + admField("lectures", "course_id", "الكورس", el2 ? el2.course_id : "", { type: "select", options: courseOpts })
+        + admField("lectures", "duration_min", "المدة (دقيقة)", el2 ? el2.duration_min : 0, { type: "number", dir: "ltr" })
+        + admField("lectures", "position", "الترتيب", el2 ? el2.position : 1, { type: "number", dir: "ltr" })
+        + admField("lectures", "video_url", "رابط الفيديو", el2 ? el2.video_url : "", { dir: "ltr", max: 400 }))
+        + '</section>';
+      /* homework */
+      html += '<section class="card" style="padding:1.25rem"><h3 style="font-weight:800">الواجبات (' + c.homework.length + ')</h3><div style="margin-top:.75rem;display:grid;gap:.5rem">';
+      c.homework.forEach(function (h) {
+        html += '<div class="admin-item"><span><b>' + esc(h.title) + '</b>' + (h.due_label ? ' <span class="dim">· ' + esc(h.due_label) + '</span>' : "") + '</span>' + admActions("homework", h.id, h.title) + '</div>';
+      });
+      if (!c.homework.length) html += '<p class="dim" style="font-size:.9rem">مفيش واجبات.</p>';
+      var eh = ed("homework");
+      html += admFormShell("homework", "واجب",
+          admField("homework", "title", "العنوان والسؤال (العنوان: السؤال)", eh ? eh.title : "", { type: "textarea" })
+        + admField("homework", "course_id", "الكورس", eh ? eh.course_id : "", { type: "select", options: courseOpts })
+        + admField("homework", "due_label", "آخر معاد للتسليم", eh ? eh.due_label : "", { max: 80 }))
+        + '</section>';
+      /* rooms */
+      html += '<section class="card" style="padding:1.25rem"><h3 style="font-weight:800">غرف المجتمع (' + c.rooms.length + ')</h3><div style="margin-top:.75rem;display:grid;gap:.5rem">';
+      c.rooms.forEach(function (r) {
+        html += '<div class="admin-item"><span><b>' + esc(r.name) + '</b> <span class="dim">· ' + esc(r.kind) + '</span></span>' + admActions("rooms", r.id, r.name) + '</div>';
+      });
+      if (!c.rooms.length) html += '<p class="dim" style="font-size:.9rem">مفيش غرف.</p>';
+      var er = ed("rooms");
+      html += admFormShell("rooms", "غرفة",
+          admField("rooms", "name", "اسم الغرفة", er ? er.name : "", { max: 80 })
+        + admField("rooms", "kind", "النوع", er ? er.kind : "group", { type: "select", options: [{ value: "group", label: "group — مجموعة" }, { value: "course", label: "course — نقاش كورس" }, { value: "grade", label: "grade — ساحة صف" }] }))
+        + '</section>';
+      html += '</div>';
+      return html;
+    }
+    function adminExamsHtml() {
+      var html = '<div class="stack">';
+      if (state.adminExamsLoading || !state.adminExams) {
+        return html + '<section class="card" style="padding:1.25rem"><p class="dim" style="font-size:.9rem">جاري تحميل الامتحانات…</p></section></div>';
+      }
+      var exams = state.adminExams, questions = state.adminQuestions || [];
+      var c = state.adminContent;
+      var courseOpts = [{ value: "", label: "— اختار الكورس —" }].concat(((c && c.courses) || (state.catalog ? [] : [])).map(function (x) { return { value: x.id, label: x.title }; }));
+      if (!courseOpts.length || courseOpts.length === 1) {
+        courseOpts = [{ value: "", label: "— اختار الكورس —" }];
+        /* fall back to exams' own course ids are not labelled; content tab data is loaded alongside */
+      }
+      var examOpts = exams.map(function (e) { return { value: e.id, label: e.title }; });
+      var ed = function (table) { return state.adminEditing && state.adminEditing.table === table ? state.adminEditing.row : null; };
+      html += '<section class="card" style="padding:1.25rem"><div class="row-between"><h3 style="font-weight:800">الامتحانات (' + exams.length + ')</h3>'
+        + '<button class="btn btn-outline btn-sm" data-act="admin-reload" data-t="exams">تحديث</button></div><div style="margin-top:.75rem;display:grid;gap:.5rem">';
+      exams.forEach(function (e) {
+        var count = questions.filter(function (q) { return q.exam_id === e.id; }).length;
+        html += '<div class="admin-item"><span><b>' + esc(e.title) + '</b> <span class="dim">· ' + count + ' سؤال</span></span>' + admActions("exams", e.id, e.title) + '</div>';
+      });
+      if (!exams.length) html += '<p class="dim" style="font-size:.9rem">مفيش امتحانات.</p>';
+      var ee = ed("exams");
+      html += admFormShell("exams", "امتحان",
+          admField("exams", "title", "عنوان الامتحان", ee ? ee.title : "", { max: 160 })
+        + admField("exams", "course_id", "الكورس", ee ? ee.course_id : "", { type: "select", options: courseOpts }))
+        + '</section>';
+      /* questions */
+      html += '<section class="card" style="padding:1.25rem"><h3 style="font-weight:800">أسئلة الامتحانات (' + questions.length + ')</h3>'
+        + '<p class="dim" style="margin-top:.25rem;font-size:.85rem">الإجابة الصحيحة ظاهرة هنا بس في لوحة المالك — الطلاب مش بيشوفوها أبدًا.</p><div style="margin-top:.75rem;display:grid;gap:.5rem">';
+      questions.forEach(function (q) {
+        var examTitle = (exams.filter(function (e) { return e.id === q.exam_id; })[0] || {}).title || "";
+        var opts = Array.isArray(q.options) ? q.options : [];
+        html += '<div class="admin-item" style="align-items:flex-start"><span style="flex:1;min-width:12rem"><b>' + esc(q.question) + '</b>'
+          + '<br/><span class="dim" style="font-size:.8rem">' + esc(examTitle) + ' · ترتيب ' + q.position + '</span>'
+          + '<br/><span style="font-size:.85rem">' + opts.map(function (o, i) { return (i === q.correct_index ? "✓ " : "") + esc(o); }).join(" · ") + '</span>'
+          + '<br/><span style="font-size:.85rem;color:var(--teal-strong);font-weight:600">الإجابة الصحيحة: ' + esc(opts[q.correct_index] || "—") + '</span></span>'
+          + admActions("exam_questions", q.id, q.question) + '</div>';
+      });
+      if (!questions.length) html += '<p class="dim" style="font-size:.9rem">مفيش أسئلة.</p>';
+      var eq = ed("exam_questions");
+      var qOpts = eq && Array.isArray(eq.options) ? eq.options : ["", "", "", ""];
+      html += admFormShell("exam_questions", "سؤال",
+          admField("exam_questions", "exam_id", "الامتحان", eq ? eq.exam_id : "", { type: "select", options: examOpts })
+        + admField("exam_questions", "question", "نص السؤال", eq ? eq.question : "", { type: "textarea" })
+        + admField("exam_questions", "opt0", "اختيار 1", qOpts[0] || "")
+        + admField("exam_questions", "opt1", "اختيار 2", qOpts[1] || "")
+        + admField("exam_questions", "opt2", "اختيار 3", qOpts[2] || "")
+        + admField("exam_questions", "opt3", "اختيار 4", qOpts[3] || "")
+        + admField("exam_questions", "correct_index", "الإجابة الصحيحة", eq ? eq.correct_index : 0, { type: "select", options: [{ value: "0", label: "اختيار 1" }, { value: "1", label: "اختيار 2" }, { value: "2", label: "اختيار 3" }, { value: "3", label: "اختيار 4" }] })
+        + admField("exam_questions", "position", "الترتيب", eq ? eq.position : 1, { type: "number", dir: "ltr" }))
+        + '</section></div>';
+      return html;
+    }
+    function adminCommunityHtml(cat) {
+      var posts = state.adminPosts;
+      var html = '<section class="card" style="padding:1.25rem"><div class="row-between"><h3 style="font-weight:800">أحدث رسايل المجتمع</h3>'
+        + '<button class="btn btn-outline btn-sm" data-act="admin-reload" data-t="community">تحديث</button></div>';
+      if (state.adminPostsLoading || !posts) {
+        return html + '<p class="dim" style="margin-top:1rem;font-size:.9rem">جاري تحميل الرسايل…</p></section>';
+      }
+      if (!posts.length) return html + '<p class="empty-box" style="margin-top:1rem">مفيش رسايل في المجتمع لسه.</p></section>';
+      html += '<div style="margin-top:.75rem;display:grid;gap:.5rem">';
+      posts.forEach(function (p) {
+        var roomName = cat && cat.rooms ? ((cat.rooms.filter(function (r) { return r.id === p.roomId; })[0] || {}).name || "") : "";
+        html += '<div class="admin-item" style="align-items:flex-start"><span style="flex:1;min-width:12rem"><b>' + esc(p.author) + '</b>'
+          + ' <span class="dim" style="font-size:.8rem">' + esc(roomName) + ' · ' + fmtTime(p.createdAt) + '</span>'
+          + '<br/><span style="white-space:pre-wrap">' + esc(p.body) + '</span></span>'
+          + '<button type="button" class="btn btn-danger btn-sm" data-act="admin-ask-delete" data-table="posts" data-id="' + esc(p.id) + '" data-label="رسالة ' + esc(p.author) + '">حذف الرسالة</button></div>';
+      });
+      html += '</div></section>';
+      return html;
+    }
+
     /* ---------------- in-place landing updates (no full re-render,
        so scroll-reveal state, counters and focus survive the cycles) --- */
     function stepPanelInner(s) {
@@ -1796,6 +2175,7 @@
       if (tab === "exams" && isEnrolled()) loadExamQuestions();
       if (tab === "community") loadPosts();
       if (tab === "ai") loadChat();
+      if (tab === "admin" && isAdmin()) loadAdminSection();
     }
     function loadExamQuestions() {
       if (!state.catalog || !state.catalog.exam || state.examQuestions || state.examLoading) return;
@@ -1813,6 +2193,66 @@
       var rooms = state.catalog ? state.catalog.rooms : [];
       var active = rooms.filter(function (r) { return r.id === state.roomId; })[0] || rooms[0];
       return active ? active.id : null;
+    }
+    function loadAdminSection(which) {
+      if (!isAdmin()) return;
+      which = which || state.adminTab;
+      if (which === "students") {
+        state.adminStudentsLoading = true;
+        render();
+        fetchAdminStudents().then(function (rows) {
+          state.adminStudents = rows;
+          state.adminStudentsLoading = false;
+        }).catch(function () {
+          state.adminStudents = [];
+          state.adminStudentsLoading = false;
+          state.adminError = "مش قادرين نحمّل بيانات الطلاب — اتأكد إن حسابك مالك (admin).";
+        }).then(function () { if (state.view === "dashboard" && state.tab === "admin") render(); });
+      } else if (which === "content" || which === "exams") {
+        var jobs = [];
+        if (!state.adminContent || which === "content") {
+          state.adminContentLoading = true;
+          jobs.push(fetchAdminContent().then(function (c) { state.adminContent = c; state.adminContentLoading = false; })
+            .catch(function () { state.adminContentLoading = false; state.adminError = "مش قادرين نحمّل المحتوى."; }));
+        }
+        if (which === "exams") {
+          state.adminExamsLoading = true;
+          jobs.push(fetchAdminExams().then(function (r) {
+            state.adminExams = r.exams;
+            state.adminQuestions = r.questions;
+            state.adminExamsLoading = false;
+          }).catch(function () {
+            state.adminExamsLoading = false;
+            state.adminError = "مش قادرين نحمّل الامتحانات وأسئلتها.";
+          }));
+        }
+        render();
+        Promise.all(jobs).then(function () { if (state.view === "dashboard" && state.tab === "admin") render(); });
+      } else if (which === "community") {
+        state.adminPostsLoading = true;
+        render();
+        fetchAdminPosts().then(function (posts) {
+          state.adminPosts = posts;
+          state.adminPostsLoading = false;
+        }).catch(function () {
+          state.adminPosts = [];
+          state.adminPostsLoading = false;
+        }).then(function () { if (state.view === "dashboard" && state.tab === "admin") render(); });
+      }
+    }
+    function adminAfterChange(msg) {
+      state.adminBusy = false;
+      state.adminMsg = msg;
+      state.adminError = "";
+      state.adminEditing = null;
+      state.adminConfirm = null;
+      loadCatalog();
+      loadAdminSection(state.adminTab);
+    }
+    function adminFail() {
+      state.adminBusy = false;
+      state.adminError = "حصلت مشكلة في تنفيذ العملية — جرّب تاني. (اتأكد إن حسابك مالك admin وإن البيانات كاملة)";
+      render();
     }
     function loadPosts() {
       var room = activeRoomId();
@@ -1999,12 +2439,85 @@
         loadPosts();
       } else if (act === "suggest") {
         askAssistant(target.getAttribute("data-q"));
+      } else if (act === "admin-tab") {
+        if (!isAdmin()) return;
+        state.adminTab = target.getAttribute("data-t");
+        state.adminMsg = "";
+        state.adminError = "";
+        state.adminConfirm = null;
+        state.adminEditing = null;
+        render();
+        loadAdminSection(state.adminTab);
+      } else if (act === "admin-reload") {
+        state.adminMsg = "";
+        state.adminError = "";
+        if (target.getAttribute("data-t") === "content") state.adminContent = null;
+        loadAdminSection(target.getAttribute("data-t"));
+      } else if (act === "admin-edit") {
+        if (!isAdmin()) return;
+        var tbl = target.getAttribute("data-table"), rid = target.getAttribute("data-id");
+        var pool = [];
+        if (tbl === "exams") pool = state.adminExams || [];
+        else if (tbl === "exam_questions") pool = state.adminQuestions || [];
+        else if (state.adminContent) pool = state.adminContent[tbl] || [];
+        var row = pool.filter(function (r) { return r.id === rid; })[0];
+        if (!row) return;
+        state.adminEditing = { table: tbl, id: rid, row: row };
+        var draft = {};
+        Object.keys(row).forEach(function (k) { draft[k] = row[k]; });
+        if (tbl === "exam_questions" && Array.isArray(row.options)) {
+          row.options.forEach(function (o, i) { draft["opt" + i] = o; });
+        }
+        if (tbl === "teachers" && Array.isArray(row.grades)) draft.grades = row.grades.join(", ");
+        state.adminDrafts[tbl] = draft;
+        state.adminMsg = "";
+        state.adminError = "";
+        state.adminConfirm = null;
+        render();
+      } else if (act === "admin-cancel-edit") {
+        var t2 = state.adminEditing ? state.adminEditing.table : null;
+        state.adminEditing = null;
+        if (t2) state.adminDrafts[t2] = {};
+        render();
+      } else if (act === "admin-ask-delete") {
+        if (!isAdmin()) return;
+        state.adminConfirm = {
+          table: target.getAttribute("data-table"),
+          id: target.getAttribute("data-id"),
+          label: target.getAttribute("data-label") || "العنصر"
+        };
+        state.adminMsg = "";
+        state.adminError = "";
+        render();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } else if (act === "admin-cancel-delete") {
+        state.adminConfirm = null;
+        render();
+      } else if (act === "admin-do-delete") {
+        if (!isAdmin() || !state.adminConfirm || state.adminBusy) return;
+        var conf = state.adminConfirm;
+        state.adminBusy = true;
+        render();
+        adminDelete(conf.table, conf.id).then(function () {
+          if (conf.table === "posts") {
+            state.adminPosts = null;
+            adminAfterChange("اتحذفت الرسالة.");
+          } else {
+            adminAfterChange("اتحذف «" + conf.label + "» بنجاح.");
+          }
+        }).catch(adminFail);
       }
     });
 
     /* keep textarea / input drafts across re-renders */
     document.addEventListener("input", function (ev) {
       var el = ev.target;
+      if (el.classList && el.classList.contains("adm-input")) {
+        var at = el.getAttribute("data-table"), af = el.getAttribute("data-f");
+        if (!state.adminDrafts[at]) state.adminDrafts[at] = {};
+        state.adminDrafts[at][af] = el.type === "checkbox" ? el.checked : el.value;
+        return;
+      }
       var authIds = { "auth-name": "name", "auth-username": "username", "auth-email": "email", "auth-password": "password", "auth-phone": "phone", "auth-parent-phone": "parentPhone", "auth-grade": "grade" };
       if (el.id && authIds[el.id]) {
         state.authDraft[authIds[el.id]] = el.value;
@@ -2033,6 +2546,65 @@
     /* forms */
     document.addEventListener("submit", function (ev) {
       var form = ev.target;
+      if (form.classList && form.classList.contains("adm-form")) {
+        ev.preventDefault();
+        if (!isAdmin() || state.adminBusy) return;
+        var table = form.getAttribute("data-table");
+        var get = function (f) {
+          var el = form.querySelector('[data-f="' + f + '"]');
+          if (!el) return "";
+          return el.type === "checkbox" ? el.checked : el.value.trim();
+        };
+        var body = null, valid = true;
+        if (table === "teachers") {
+          var slug = get("slug") || get("name").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+          if (!get("name") || !get("subject") || !slug) valid = false;
+          body = { name: get("name"), slug: slug || ("teacher-" + Date.now()), subject: get("subject"),
+            grades: get("grades") ? get("grades").split(",").map(function (g) { return g.trim(); }).filter(Boolean) : [], bio: get("bio") };
+        } else if (table === "packages") {
+          if (!get("name")) valid = false;
+          body = { name: get("name"), teacher_id: get("teacher_id") || null, grade: get("grade") || null,
+            price: Number(get("price")) || 0, is_free: !!get("is_free"), duration_label: get("duration_label") || "بدون انتهاء", description: get("description") };
+        } else if (table === "courses") {
+          if (!get("title")) valid = false;
+          body = { title: get("title"), package_id: get("package_id") || null, teacher_id: get("teacher_id") || null, description: get("description") };
+        } else if (table === "lectures") {
+          if (!get("title") || !get("course_id")) valid = false;
+          body = { title: get("title"), course_id: get("course_id") || null, duration_min: Number(get("duration_min")) || 0,
+            position: Number(get("position")) || 0, video_url: get("video_url") || null };
+        } else if (table === "homework") {
+          if (!get("title") || !get("course_id")) valid = false;
+          body = { title: get("title"), course_id: get("course_id") || null, due_label: get("due_label") };
+        } else if (table === "rooms") {
+          if (!get("name")) valid = false;
+          body = { name: get("name"), kind: get("kind") || "group" };
+        } else if (table === "exams") {
+          if (!get("title") || !get("course_id")) valid = false;
+          body = { title: get("title"), course_id: get("course_id") || null };
+        } else if (table === "exam_questions") {
+          var opts = [get("opt0"), get("opt1"), get("opt2"), get("opt3")];
+          if (!get("exam_id") || !get("question") || opts.some(function (o) { return !o; })) valid = false;
+          body = { exam_id: get("exam_id") || null, question: get("question"), options: opts,
+            correct_index: Number(get("correct_index")) || 0, position: Number(get("position")) || 0 };
+        }
+        if (!valid || !body) {
+          state.adminError = "كمّل الحقول المطلوبة الأول (الاسم/العنوان والربط بالكورس أو الباقة).";
+          render();
+          return;
+        }
+        state.adminBusy = true;
+        state.adminError = "";
+        state.adminMsg = "";
+        render();
+        var editing = state.adminEditing && state.adminEditing.table === table ? state.adminEditing : null;
+        var op = editing ? adminUpdate(table, editing.id, body) : adminCreate(table, body);
+        op.then(function () {
+          state.adminDrafts[table] = {};
+          if (table === "exam_questions" || table === "exams") state.adminExams = null;
+          adminAfterChange(editing ? "اتحفظ التعديل بنجاح." : "اتضافت بنجاح.");
+        }).catch(adminFail);
+        return;
+      }
       if (form.id === "auth-form") {
         ev.preventDefault();
         if (state.authBusy) return;
@@ -2210,32 +2782,5 @@
     });
     loadCatalog();
     </script>
-  <script>
-// MyAcademy PWA: service worker + install prompt
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
-}
-(function () {
-  let deferred = null;
-  const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
-  const standalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
-  if (standalone) return;
-  const bar = document.createElement('div');
-  bar.dir = 'rtl';
-  bar.style.cssText = 'position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:9999;background:#0b3b39;color:#fff;padding:10px 14px;border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.35);display:none;align-items:center;gap:10px;font-family:inherit;max-width:92vw;';
-  bar.innerHTML = '<span style="font-size:14px">📲 ثبّت منصة MyAcademy كتطبيق على موبايلك</span>' +
-    '<button id="pwa-install-btn" style="background:#f5b942;color:#0b3b39;border:0;border-radius:10px;padding:8px 14px;font-weight:700;cursor:pointer">تثبيت</button>' +
-    '<button id="pwa-install-close" style="background:transparent;color:#fff;border:0;font-size:18px;cursor:pointer;line-height:1">✕</button>';
-  document.body.appendChild(bar);
-  const show = () => { if (!localStorage.getItem('pwa-dismissed')) bar.style.display = 'flex'; };
-  bar.querySelector('#pwa-install-close').onclick = () => { bar.style.display = 'none'; localStorage.setItem('pwa-dismissed', '1'); };
-  bar.querySelector('#pwa-install-btn').onclick = async () => {
-    if (deferred) { deferred.prompt(); await deferred.userChoice; deferred = null; bar.style.display = 'none'; }
-    else if (isIOS) { alert('لتثبيت التطبيق: اضغط زر المشاركة ⤴️ ثم اختر «إضافة إلى الشاشة الرئيسية»'); }
-  };
-  window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferred = e; show(); });
-  if (isIOS) setTimeout(show, 2500);
-})();
-</script>
-</body>
+  </body>
 </html>
