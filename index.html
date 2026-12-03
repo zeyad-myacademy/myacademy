@@ -1,0 +1,2241 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#0b3b39">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="MyAcademy">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>My Academy Platform</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        color-scheme: light;
+        --bg: #eef3fa;
+        --surface: #ffffff;
+        --surface-alt: #f4f8fd;
+        --text: #0f1f38;
+        --dim: #64748b;
+        --border: #dbe4f0;
+        --accent: #2563eb;
+        --accent-2: #0ea5b7;
+        --navy: #0a1930;
+        --band: #e6eef9;
+        --teal: #0d9488;
+        --teal-strong: #0f766e;
+        --red: #dc2626;
+        --shadow-sm: 0 1px 3px rgba(10, 25, 48, .06);
+        --shadow-lg: 0 18px 40px rgba(10, 25, 48, .14);
+      }
+      [data-theme="dark"] {
+        color-scheme: dark;
+        --bg: #060f1f;
+        --surface: #0e2547;
+        --surface-alt: #0a1c38;
+        --text: #e9eff8;
+        --dim: #9db1cc;
+        --border: #1e3a5f;
+        --band: #081426;
+        --teal: #2dd4bf;
+        --teal-strong: #5eead4;
+        --red: #f87171;
+        --shadow-sm: 0 1px 3px rgba(0, 0, 0, .35);
+        --shadow-lg: 0 18px 40px rgba(0, 0, 0, .45);
+      }
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      body {
+        margin: 0;
+        font-family: "Rubik", system-ui, -apple-system, "Segoe UI", sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        font-size: 16px;
+        line-height: 1.5;
+        transition: background-color .3s ease, color .3s ease;
+      }
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
+      button {
+        font: inherit;
+        cursor: pointer;
+        color: inherit;
+        background: none;
+        border: none;
+        transition: transform .15s ease, box-shadow .25s ease, background-color .2s ease, border-color .2s ease, color .2s ease;
+      }
+      button:active { transform: scale(.97); }
+      button:disabled { opacity: .6; cursor: default; }
+      input, textarea, select { font: inherit; color: var(--text); }
+      h1, h2, h3 { margin: 0; }
+      p { margin: 0; }
+      ul, ol { margin: 0; padding: 0; list-style: none; }
+      .wrap { max-width: 72rem; margin-inline: auto; padding-inline: 1rem; }
+      .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+      /* ---------- generic controls ---------- */
+      .btn { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; border-radius: .75rem; padding: .6rem 1.1rem; font-weight: 600; font-size: .9rem; min-height: 2.75rem; }
+      .btn-accent { background: var(--accent); color: #fff; }
+      .btn-accent:hover { box-shadow: 0 8px 20px rgba(37, 99, 235, .35); }
+      .btn-outline { border: 1px solid var(--border); background: var(--surface); color: var(--text); }
+      .btn-ghost-w { border: 1px solid rgba(255,255,255,.3); color: #fff; }
+      .btn-teal { background: #0d9488; color: #fff; }
+      .btn-sm { padding: .5rem .9rem; min-height: 2.5rem; font-size: .85rem; }
+      .card { background: var(--surface); border: 1px solid var(--border); border-radius: 1.5rem; box-shadow: var(--shadow-sm); }
+      .input { width: 100%; border: 1px solid var(--border); border-radius: .75rem; background: var(--surface); padding: .6rem 1rem; font-size: .9rem; margin-top: .4rem; }
+      [data-theme="dark"] .input, [data-theme="dark"] textarea.input, [data-theme="dark"] select.input { background: var(--surface-alt); }
+      .input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+      label.flabel { font-size: .9rem; font-weight: 700; }
+      .err { color: var(--red); font-size: .875rem; font-weight: 600; }
+      .dim { color: var(--dim); }
+      .accent { color: var(--accent); }
+      .teal-t { color: var(--teal); }
+
+      /* ---------- header / nav ---------- */
+      .progress-line { position: fixed; inset-inline: 0; top: 0; z-index: 60; height: 3px; }
+      .progress-line > div { height: 100%; background: linear-gradient(to left, #3b82f6, #22d3ee, #2dd4bf); transition: width .15s linear; width: 0; }
+      .site-header { position: sticky; top: 0; z-index: 40; border-bottom: 1px solid var(--border); background: color-mix(in srgb, var(--surface) 95%, transparent); backdrop-filter: blur(8px); transition: box-shadow .3s ease; }
+      .site-header.scrolled { box-shadow: 0 6px 24px rgba(10, 25, 48, .12); }
+      .header-in { display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding-block: .6rem; }
+      .main-nav { display: none; align-items: center; gap: .25rem; font-size: .9rem; font-weight: 500; }
+      @media (min-width: 1024px) { .main-nav { display: flex; } }
+      .nav-link { position: relative; border-radius: .5rem; padding: .55rem .75rem; min-height: 2.5rem; }
+      .nav-link:hover { background: var(--surface-alt); }
+      .nav-link::after { content: ""; position: absolute; bottom: 3px; inset-inline: 12px; height: 2px; border-radius: 2px; background: var(--accent); transform: scaleX(0); transition: transform .25s ease; }
+      .nav-link:hover::after { transform: scaleX(1); }
+      .nav-active { border-radius: .5rem; padding: .55rem .75rem; background: rgba(37,99,235,.1); color: var(--accent); font-weight: 600; }
+      .header-actions { display: flex; align-items: center; gap: .5rem; }
+      .hide-sm { display: none; }
+      @media (min-width: 640px) { .hide-sm { display: inline-flex; } }
+      .theme-btn { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: .5rem; border: 1px solid var(--border); background: var(--surface); color: var(--text); flex-shrink: 0; }
+      .logo { display: inline-flex; align-items: center; gap: .5rem; }
+      .logo .lg-text { font-size: 1.125rem; font-weight: 800; letter-spacing: -.01em; }
+      .logo .lg-mark { display: inline-block; transition: transform .3s ease; }
+      .logo:hover .lg-mark { transform: rotate(-6deg) scale(1.1); }
+
+      /* ---------- hero ---------- */
+      .hero { position: relative; overflow: hidden; background: var(--navy); color: #fff; }
+      .hero-grid { position: absolute; inset: 0; background-image: linear-gradient(rgba(56,130,246,.13) 1px, transparent 1px), linear-gradient(90deg, rgba(56,130,246,.13) 1px, transparent 1px); background-size: 44px 44px; }
+      .hero-shade { position: absolute; inset: 0; background: linear-gradient(to left, #0a1930, rgba(10,25,48,.8), rgba(11,59,74,.6)); }
+      .glow { position: absolute; border-radius: 9999px; filter: blur(48px); }
+      .hero-in { position: relative; display: grid; gap: 2.5rem; padding-top: 3rem; padding-bottom: 6rem; }
+      @media (min-width: 1024px) { .hero-in { grid-template-columns: 1fr 1fr; align-items: center; } }
+      .hero h1 { font-size: 2.25rem; font-weight: 800; line-height: 1.35; margin-top: .75rem; }
+      @media (min-width: 1024px) { .hero h1 { font-size: 3rem; } }
+      .grad-text { background: linear-gradient(to left, #22d3ee, #5eead4); -webkit-background-clip: text; background-clip: text; color: transparent; }
+      .hero-sub { margin-top: 1rem; max-width: 32rem; line-height: 2; color: #cbd5e1; }
+      .hero-cta { margin-top: 1.5rem; display: flex; flex-wrap: wrap; gap: .75rem; }
+      .hero-checks { margin-top: 1.5rem; display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; font-size: .9rem; color: #e2e8f0; }
+      .path-card { position: relative; overflow: hidden; border-radius: 1.5rem; border: 1px solid rgba(255,255,255,.15); background: rgba(255,255,255,.05); padding: 1.25rem; box-shadow: 0 25px 50px rgba(0,0,0,.35); backdrop-filter: blur(8px); }
+      .path-card::before { content: ""; position: absolute; inset-inline: 0; top: 0; height: 3px; background: linear-gradient(to left, #2dd4bf, #22d3ee, #3b82f6); }
+      .path-check { position: absolute; top: 1rem; inset-inline-end: 1rem; display: grid; place-items: center; width: 1.5rem; height: 1.5rem; border-radius: 9999px; background: rgba(45,212,191,.9); font-size: .75rem; font-weight: 700; color: #06251f; }
+      .path-step { display: flex; width: 100%; align-items: center; gap: .75rem; border-radius: 1rem; border: 1px solid rgba(255,255,255,.1); background: rgba(255,255,255,.05); padding: .85rem; text-align: start; transition: all .5s ease; color: #fff; }
+      .path-step.on { border-color: rgba(34,211,238,.6); background: rgba(37,99,235,.25); }
+      .path-num { display: grid; place-items: center; width: 2rem; height: 2rem; flex-shrink: 0; border-radius: .5rem; font-size: .85rem; font-weight: 700; background: rgba(255,255,255,.1); }
+      .path-step.on .path-num { background: rgba(34,211,238,.3); }
+      .path-bar { margin-top: 1.25rem; height: .375rem; overflow: hidden; border-radius: 9999px; background: rgba(255,255,255,.1); }
+      .path-bar > div { height: 100%; border-radius: 9999px; background: linear-gradient(to left, #22d3ee, #5eead4); transition: width .7s ease; }
+      .stats-bar { position: relative; margin-top: -3.5rem; }
+      .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem 0; border-radius: 1.5rem; background: var(--surface); padding: 1.5rem; text-align: center; box-shadow: var(--shadow-lg); }
+      @media (min-width: 1024px) { .stats-grid { grid-template-columns: repeat(4, 1fr); } }
+      .stat-n { font-size: 1.875rem; font-weight: 800; color: var(--accent); }
+      .stat-l { margin-top: .25rem; font-size: .9rem; color: var(--dim); }
+
+      /* ---------- sections ---------- */
+      .section { padding-block: 2.5rem; }
+      .kicker { font-size: .9rem; font-weight: 600; color: var(--accent); }
+      .h2 { margin-top: .25rem; font-size: 1.5rem; font-weight: 800; }
+      @media (min-width: 1024px) { .h2 { font-size: 1.875rem; } }
+      .grid-features { margin-top: 1.5rem; display: grid; gap: 1rem; }
+      @media (min-width: 640px) { .grid-features { grid-template-columns: 1fr 1fr; } }
+      @media (min-width: 1024px) { .grid-features { grid-template-columns: repeat(4, 1fr); } }
+      .feature-card { height: 100%; padding: 1.25rem; transition: transform .3s ease, box-shadow .3s ease; }
+      .feature-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); }
+      .feature-ic { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 1rem; background: rgba(37,99,235,.1); font-size: 1.125rem; color: var(--accent); }
+      .steps-grid { margin-top: 1.5rem; display: grid; gap: 1.25rem; }
+      @media (min-width: 1024px) { .steps-grid { grid-template-columns: 1fr 1fr; } }
+      .step-btn { display: flex; width: 100%; align-items: center; gap: .75rem; border-radius: 1rem; border: 1px solid var(--border); background: var(--surface); padding: 1rem; text-align: start; box-shadow: var(--shadow-sm); font-weight: 700; margin-bottom: .75rem; }
+      .step-btn.on { border-color: var(--accent); }
+      .step-num { display: grid; place-items: center; width: 2.25rem; height: 2.25rem; flex-shrink: 0; border-radius: .5rem; font-weight: 700; background: var(--surface-alt); color: var(--dim); }
+      .step-btn.on .step-num { background: var(--accent); color: #fff; }
+      .step-btn.on .step-title { color: var(--accent); }
+      .step-panel { position: relative; overflow: hidden; border-radius: 1.5rem; background: var(--navy); padding: 1.5rem; color: #fff; box-shadow: var(--shadow-lg); }
+      .step-panel::before { content: ""; position: absolute; inset-inline: 0; top: 0; height: 3px; background: linear-gradient(to left, #2dd4bf, #22d3ee, #3b82f6); }
+      .tabs-row { margin-top: 1.25rem; display: flex; flex-wrap: wrap; gap: .5rem; border-bottom: 1px solid var(--border); }
+      .stage-tab { padding: .6rem .75rem; font-size: .9rem; font-weight: 600; color: var(--dim); white-space: nowrap; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+      .stage-tab.on { color: var(--accent); border-bottom-color: var(--accent); }
+      .grades-grid { margin-top: 1.25rem; display: grid; gap: .75rem; }
+      @media (min-width: 640px) { .grades-grid { grid-template-columns: 1fr 1fr; } }
+      @media (min-width: 1024px) { .grades-grid { grid-template-columns: repeat(3, 1fr); } }
+      .grade-btn { display: flex; align-items: center; justify-content: space-between; border-radius: 1rem; border: 1px solid var(--border); background: var(--surface); padding: 1rem; font-weight: 700; box-shadow: var(--shadow-sm); transition: all .3s ease; text-align: start; }
+      .grade-btn:hover { transform: translateY(-2px); border-color: var(--accent); box-shadow: var(--shadow-lg); }
+      .pkg-grid { margin-top: 1.5rem; display: grid; gap: 1.25rem; }
+      @media (min-width: 1024px) { .pkg-grid { grid-template-columns: 3fr 2fr; } }
+      .pkg-card { height: 100%; border: 2px solid var(--accent); border-radius: 1.5rem; background: var(--surface); padding: 1.5rem; box-shadow: var(--shadow-lg); }
+      .pkg-price { border-radius: 1rem; background: rgba(37,99,235,.1); padding: .5rem 1rem; font-size: 1.25rem; font-weight: 800; color: var(--accent); }
+      .pkg-includes { margin-top: 1rem; display: grid; gap: .5rem; font-size: .9rem; }
+      @media (min-width: 640px) { .pkg-includes { grid-template-columns: 1fr 1fr; } }
+      .band { background: var(--band); }
+      .teachers-grid { margin-top: 1.5rem; display: grid; gap: 1rem; }
+      @media (min-width: 768px) { .teachers-grid { grid-template-columns: 1fr 1fr; } }
+      @media (min-width: 1024px) { .teachers-grid { grid-template-columns: repeat(3, 1fr); } }
+      .teacher-card { height: 100%; padding: 1.25rem; transition: transform .3s ease, box-shadow .3s ease; }
+      .teacher-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); }
+      .avatar { display: grid; place-items: center; width: 3.5rem; height: 3.5rem; flex-shrink: 0; border-radius: 1rem; background: rgba(37,99,235,.1); font-size: 1.125rem; font-weight: 800; color: var(--accent); }
+      .clamp4 { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+      .clamp2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+      .chip { border-radius: .75rem; padding: .55rem 1rem; font-size: .9rem; font-weight: 600; min-height: 2.5rem; }
+      .chip.on { background: var(--accent); color: #fff; }
+      .chip.off { border: 1px solid var(--border); background: var(--surface); }
+      .faq-item { border-radius: 1rem; border: 1px solid var(--border); background: var(--surface); box-shadow: var(--shadow-sm); overflow: hidden; }
+      .faq-q { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: .75rem; padding: 1rem; text-align: start; font-weight: 700; min-height: 3rem; }
+      .faq-a { display: grid; grid-template-rows: 0fr; opacity: 0; transition: all .3s ease-out; }
+      .faq-a.open { grid-template-rows: 1fr; opacity: 1; }
+      .faq-a > div { overflow: hidden; }
+      .faq-a p { padding: 0 1rem 1rem; font-size: .9rem; line-height: 1.9; color: var(--dim); }
+      .faq-arrow { color: var(--dim); transition: transform .3s ease; }
+      .faq-arrow.open { transform: rotate(180deg); }
+      .footer { background: #060f1f; color: #cbd5e1; }
+      .footer-grid { display: grid; gap: 2rem; padding-block: 2.5rem; }
+      @media (min-width: 768px) { .footer-grid { grid-template-columns: repeat(4, 1fr); } }
+      .footer h3 { color: #fff; font-size: 1rem; }
+      .footer li { margin-top: .5rem; font-size: .9rem; }
+      .footer button { padding: 0; min-height: 2rem; }
+      .to-top { position: fixed; bottom: 1.25rem; inset-inline-end: 1.25rem; z-index: 60; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: .75rem; border: 1px solid var(--border); background: var(--surface); font-size: 1.125rem; font-weight: 700; box-shadow: var(--shadow-lg); }
+
+      /* ---------- auth ---------- */
+      .auth-wrap { max-width: 28rem; margin-inline: auto; padding: 1.5rem 1rem 3.5rem; }
+      .auth-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; border-radius: 1rem; background: var(--surface-alt); padding: .375rem; }
+      [data-theme="dark"] .auth-tabs { background: #17335e; }
+      .auth-tab { border-radius: .75rem; padding: .6rem 1rem; font-size: .9rem; font-weight: 700; color: var(--dim); min-height: 2.75rem; }
+      .auth-tab.on { background: var(--surface); box-shadow: var(--shadow-sm); color: var(--accent); }
+      .auth-form { margin-top: 1.25rem; display: grid; gap: 1rem; }
+
+      /* ---------- dashboard ---------- */
+      .dash-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; padding-block: 1rem; }
+      .dash-grid { display: grid; gap: 1.25rem; }
+      @media (min-width: 1024px) { .dash-grid { grid-template-columns: 220px 1fr; } }
+      .dash-nav { display: flex; gap: .5rem; overflow-x: auto; padding-bottom: .25rem; }
+      @media (min-width: 1024px) { .dash-nav { flex-direction: column; overflow: visible; position: sticky; top: 1rem; align-self: start; } }
+      .dash-tab { display: flex; flex-shrink: 0; align-items: center; gap: .5rem; border-radius: .75rem; padding: .65rem .9rem; font-size: .9rem; font-weight: 600; min-height: 2.75rem; border: 1px solid var(--border); background: var(--surface); color: var(--text); text-align: start; }
+      .dash-tab.on { background: var(--accent); color: #fff; border-color: var(--accent); box-shadow: var(--shadow-sm); }
+      .badge { border-radius: 9999px; background: #ef4444; padding: 0 .4rem; font-size: 11px; font-weight: 700; color: #fff; }
+      .notif-dot { position: absolute; top: -6px; inset-inline-start: -6px; display: grid; place-items: center; height: 1.25rem; min-width: 1.25rem; border-radius: 9999px; background: #ef4444; padding-inline: .25rem; font-size: 11px; font-weight: 700; color: #fff; }
+      .user-chip { display: none; align-items: center; gap: .5rem; border-radius: .75rem; background: var(--surface); border: 1px solid var(--border); padding: .5rem .75rem; font-size: .9rem; font-weight: 600; }
+      @media (min-width: 640px) { .user-chip { display: flex; } }
+      .user-ava { display: grid; place-items: center; width: 1.75rem; height: 1.75rem; border-radius: 9999px; background: var(--accent); font-size: .75rem; color: #fff; }
+      .stat-mini { border-radius: 1.5rem; border: 1px solid var(--border); background: var(--surface); padding: 1rem; text-align: center; box-shadow: var(--shadow-sm); }
+      .stats-mini-grid { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; }
+      @media (min-width: 1024px) { .stats-mini-grid { grid-template-columns: repeat(4, 1fr); } }
+      .pbar { height: .625rem; overflow: hidden; border-radius: 9999px; background: rgba(255,255,255,.15); }
+      .pbar > div { height: 100%; border-radius: 9999px; background: linear-gradient(to left, #22d3ee, #5eead4); transition: width .4s ease; }
+      .pbar-light { background: var(--surface-alt); }
+      [data-theme="dark"] .pbar-light { background: #17335e; }
+      .pbar-light > div { background: var(--accent); }
+      .lecture-btn { display: flex; width: 100%; align-items: center; gap: 1rem; border-radius: 1.5rem; border: 1px solid var(--border); background: var(--surface); padding: 1rem; text-align: start; box-shadow: var(--shadow-sm); }
+      .lecture-btn:hover { border-color: var(--accent); }
+      .lec-ic { display: grid; place-items: center; width: 3rem; height: 3rem; flex-shrink: 0; border-radius: 1rem; font-size: 1.125rem; background: rgba(37,99,235,.1); color: var(--accent); }
+      .lec-ic.done { background: rgba(13,148,136,.12); color: var(--teal); }
+      .pill { flex-shrink: 0; border-radius: 9999px; padding: .25rem .75rem; font-size: .75rem; font-weight: 700; }
+      .pill-done { background: rgba(13,148,136,.12); color: var(--teal-strong); }
+      .pill-todo { background: var(--surface-alt); color: var(--dim); }
+      [data-theme="dark"] .pill-todo { background: #17335e; }
+      .player { position: relative; margin-top: 1rem; overflow: hidden; border-radius: 1rem; background: var(--navy); color: #fff; }
+      .player-wm { position: absolute; top: .75rem; inset-inline-start: .75rem; border-radius: .5rem; background: rgba(0,0,0,.4); padding: .25rem .6rem; font-size: 11px; color: #e2e8f0; z-index: 2; }
+      .player-stage { position: relative; display: flex; aspect-ratio: 16/9; flex-direction: column; align-items: center; justify-content: center; gap: .75rem; padding: 1.5rem; text-align: center; }
+      .play-btn { display: grid; place-items: center; width: 4rem; height: 4rem; border-radius: 9999px; background: var(--accent); font-size: 1.5rem; color: #fff; box-shadow: 0 20px 35px rgba(0,0,0,.35); }
+      .player-track { position: relative; padding: 0 1rem 1rem; }
+      .player-track .track { height: .375rem; overflow: hidden; border-radius: 9999px; background: rgba(255,255,255,.2); }
+      .player-track .fill { height: 100%; background: #22d3ee; transition: width .4s linear; }
+      .opt-label { display: flex; cursor: pointer; align-items: center; gap: .6rem; border-radius: .75rem; border: 1px solid var(--border); padding: .75rem; font-size: .9rem; min-height: 3rem; }
+      .opt-label.sel { border-color: var(--accent); background: rgba(37,99,235,.08); font-weight: 600; }
+      .opt-label input { width: 1rem; height: 1rem; flex-shrink: 0; accent-color: var(--accent); }
+      .soft-box { border-radius: 1rem; background: var(--surface-alt); padding: .9rem; }
+      [data-theme="dark"] .soft-box { background: var(--surface-alt); }
+      .chat-scroll { max-height: 50vh; overflow-y: auto; padding: .25rem; display: grid; gap: .75rem; }
+      .bubble { max-width: 85%; white-space: pre-wrap; border-radius: 1rem; padding: .75rem 1rem; font-size: .9rem; line-height: 1.9; }
+      .bubble-user { background: var(--accent); color: #fff; justify-self: start; }
+      .bubble-bot { background: var(--surface-alt); justify-self: end; }
+      [data-theme="dark"] .bubble-bot { background: #17335e; }
+      .sugg { border-radius: 9999px; border: 1px solid var(--border); padding: .55rem .9rem; font-size: .9rem; font-weight: 500; min-height: 2.5rem; }
+      .sugg:hover { border-color: var(--accent); }
+      .room-tabs { display: flex; gap: .5rem; overflow-x: auto; padding-bottom: .25rem; }
+      .stack { display: grid; gap: 1rem; }
+      .stack-lg { display: grid; gap: 1.25rem; }
+      .row-between { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; }
+      .two-col { display: grid; gap: 1.25rem; }
+      @media (min-width: 1024px) { .two-col { grid-template-columns: 1fr 1fr; } }
+      .empty-box { border-radius: 1.5rem; border: 1px dashed var(--border); background: color-mix(in srgb, var(--surface) 60%, transparent); padding: 1.5rem; text-align: center; font-size: .9rem; color: var(--dim); }
+      .set-row { display: flex; align-items: center; justify-content: space-between; gap: .75rem; border-radius: 1rem; background: var(--surface-alt); padding: .75rem 1rem; font-size: .9rem; color: var(--dim); }
+      .set-row b { color: var(--text); font-weight: 600; }
+
+      /* ---------- motion ---------- */
+      @keyframes floatY { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+      @keyframes riseIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: none; } }
+      @keyframes slideIn { from { opacity: 0; transform: translateX(-16px); } to { opacity: 1; transform: none; } }
+      @keyframes tabIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+      @keyframes popIn { from { opacity: 0; transform: scale(.6) translateY(8px); } to { opacity: 1; transform: none; } }
+      @keyframes pulseRing { 0% { box-shadow: 0 0 0 0 rgba(56,130,246,.45); } 70% { box-shadow: 0 0 0 20px rgba(56,130,246,0); } 100% { box-shadow: 0 0 0 0 rgba(56,130,246,0); } }
+      @keyframes glowDrift { 0%, 100% { transform: translate(0,0) scale(1); } 50% { transform: translate(-24px, 14px) scale(1.12); } }
+      @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+      .float-slow { animation: floatY 7s ease-in-out infinite; }
+      .anim-rise { animation: riseIn .8s cubic-bezier(.22,.61,.36,1) both; }
+      .anim-slide { animation: slideIn .45s ease both; }
+      .anim-tab { animation: tabIn .35s ease both; }
+      .anim-pop { animation: popIn .3s ease both; }
+      .pulse-ring { animation: pulseRing 2.2s ease-out infinite; }
+      .glow-drift { animation: glowDrift 11s ease-in-out infinite; }
+      .blink { animation: blink 1.6s ease-in-out infinite; }
+      .rv { opacity: 0; transform: translateY(26px); transition: opacity .7s ease, transform .7s cubic-bezier(.22,.61,.36,1); }
+      .rv.in { opacity: 1; transform: none; }
+      @media (prefers-reduced-motion: reduce) {
+        html { scroll-behavior: auto; }
+        .rv { opacity: 1; transform: none; transition: none; }
+        .float-slow, .anim-rise, .anim-slide, .anim-tab, .anim-pop, .pulse-ring, .glow-drift, .blink { animation: none; }
+        button { transition: none; }
+        button:active { transform: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="progress-line" aria-hidden="true"><div id="scroll-progress"></div></div>
+    <div id="app"></div>
+    <button id="to-top" class="to-top anim-pop" style="display:none" aria-label="العودة للأعلى">↑</button>
+    <script>
+    "use strict";
+    /* ============================================================
+       MyAcademy — public static build.
+       Talks DIRECTLY to the real Supabase project (Auth + PostgREST).
+       The publishable key is public by design; row-level security on
+       the server decides what each visitor / student can touch.
+       ============================================================ */
+    var SUPABASE_URL = "https://kpxnoibzeeqvjbhyegnl.supabase.co";
+    var SUPABASE_PUBLISHABLE_KEY = "sb_publishable_0L677Z1Z3jBsYV0ovtV_aw_lZowUgWP";
+    var REST = SUPABASE_URL + "/rest/v1";
+    var AUTH = SUPABASE_URL + "/auth/v1";
+    var SESSION_KEY = "myacademy.supabase.session.v1";
+
+    /* ---------------- session ---------------- */
+    function loadSessionSync() {
+      try {
+        var raw = localStorage.getItem(SESSION_KEY);
+        if (!raw) return null;
+        var s = JSON.parse(raw);
+        return s && s.accessToken && s.userId ? s : null;
+      } catch (e) { return null; }
+    }
+    function saveSession(s) {
+      try {
+        if (s) localStorage.setItem(SESSION_KEY, JSON.stringify(s));
+        else localStorage.removeItem(SESSION_KEY);
+      } catch (e) { /* storage unavailable */ }
+    }
+    function sbErrorMessage(data, status) {
+      if (data && typeof data === "object") {
+        var keys = ["msg", "message", "error_description", "error"];
+        for (var i = 0; i < keys.length; i++) {
+          if (typeof data[keys[i]] === "string" && data[keys[i]]) return data[keys[i]];
+        }
+        if (typeof data.code === "string") return "خطأ " + data.code;
+      }
+      return "طلب غير ناجح (" + status + ")";
+    }
+    function authPost(path, body, token) {
+      var headers = { apikey: SUPABASE_PUBLISHABLE_KEY, "Content-Type": "application/json" };
+      if (token) headers.Authorization = "Bearer " + token;
+      return fetch(AUTH + path, { method: "POST", headers: headers, body: JSON.stringify(body) })
+        .then(function (res) {
+          return res.json().catch(function () { return null; }).then(function (data) {
+            if (!res.ok) throw new Error(sbErrorMessage(data, res.status));
+            return data;
+          });
+        });
+    }
+    function toSession(t) {
+      return {
+        accessToken: t.access_token,
+        refreshToken: t.refresh_token,
+        expiresAt: Date.now() + t.expires_in * 1000,
+        userId: t.user.id,
+        email: t.user.email || ""
+      };
+    }
+    function refreshSession(s) {
+      return authPost("/token?grant_type=refresh_token", { refresh_token: s.refreshToken })
+        .then(function (data) {
+          var next = toSession(data);
+          saveSession(next);
+          return next;
+        })
+        .catch(function () { saveSession(null); return null; });
+    }
+    function currentSession() {
+      var s = loadSessionSync();
+      if (!s) return Promise.resolve(null);
+      if (s.expiresAt - Date.now() > 30000) return Promise.resolve(s);
+      return refreshSession(s);
+    }
+
+    /* ---------------- auth ---------------- */
+    function signUp(input) {
+      return authPost("/signup", {
+        email: input.email,
+        password: input.password,
+        data: {
+          full_name: input.fullName,
+          username: input.username,
+          phone: input.phone,
+          parent_phone: input.parentPhone,
+          grade: input.grade
+        }
+      }).then(function (data) {
+        if (data.access_token && data.refresh_token && data.user) {
+          var session = toSession(data);
+          saveSession(session);
+          return { session: session, needsConfirmation: false };
+        }
+        return { session: null, needsConfirmation: true };
+      });
+    }
+    function signIn(email, password) {
+      return authPost("/token?grant_type=password", { email: email, password: password })
+        .then(function (data) {
+          var session = toSession(data);
+          saveSession(session);
+          return session;
+        });
+    }
+    function signOutRemote() {
+      var s = loadSessionSync();
+      var p = s ? authPost("/logout", {}, s.accessToken).catch(function () {}) : Promise.resolve();
+      return p.then(function () { saveSession(null); });
+    }
+
+    /* ---------------- PostgREST ---------------- */
+    function rest(path, init) {
+      init = init || {};
+      return currentSession().then(function (session) {
+        var headers = {
+          apikey: SUPABASE_PUBLISHABLE_KEY,
+          Authorization: "Bearer " + (session ? session.accessToken : SUPABASE_PUBLISHABLE_KEY),
+          "Content-Type": "application/json"
+        };
+        if (init.prefer) headers.Prefer = init.prefer;
+        return fetch(REST + "/" + path, {
+          method: init.method || "GET",
+          headers: headers,
+          body: init.body === undefined ? undefined : JSON.stringify(init.body)
+        }).then(function (res) {
+          if (res.status === 204) return undefined;
+          return res.json().catch(function () { return null; }).then(function (data) {
+            if (!res.ok) throw new Error(sbErrorMessage(data, res.status));
+            return data;
+          });
+        });
+      });
+    }
+
+    /* ---------------- catalog view-model ----------------
+       Rows are read live from Supabase. The seed stores some display
+       copy in code form, so a small presentation map keyed by
+       slug/position supplies the Arabic display copy for those
+       fields only — names, subjects, grades, prices, durations and
+       all ids always come from the database. */
+    var TEACHER_PRESENTATION = {
+      "muhammed-hany": { initials: "MH", subject: "برمجة وذكاء اصطناعي", bio: "مستر محمد هاني برمجة وذكاء اصطناعي للصف الثاني الثانوي بكالوريا" },
+      "mohamed-saad": { initials: "MS", meta: "كل المراحل الدراسية" },
+      "rania-mohamed": { initials: "R", meta: "المرحلتان الابتدائية والإعدادية" }
+    };
+    var LECTURE_TITLES = {
+      1: "تطوّر تكنولوجيا المعلومات والتحول الاجتماعي",
+      2: "إزاي الذكاء الاصطناعي بيشتغل",
+      3: "الذكاء الاصطناعي في حياتنا اليومية والصناعة"
+    };
+    var ROOM_DESCRIPTIONS = {
+      group: "مجموعة المذاكرة الخاصة بيك وبأصحابك",
+      course: "نقاشات محاضرات البرمجة والذكاء الاصطناعي",
+      grade: "ساحة عامة لكل طلاب الصف الثاني الثانوي"
+    };
+    function latinInitials(name) {
+      var latin = (name.split("|")[0] || name).trim();
+      return latin.split(/\s+/).filter(function (w) { return /[A-Za-z]/.test(w); })
+        .slice(0, 2).map(function (w) { return (w[0] || "").toUpperCase(); }).join("");
+    }
+    function arabicName(name) {
+      var parts = name.split("|").map(function (p) { return p.trim(); });
+      return parts.length > 1 ? (parts[1] || parts[0] || name) : name;
+    }
+    function studentsCount() {
+      return currentSession().then(function (session) {
+        return fetch(REST + "/profiles?select=id&limit=1", {
+          headers: {
+            apikey: SUPABASE_PUBLISHABLE_KEY,
+            Authorization: "Bearer " + (session ? session.accessToken : SUPABASE_PUBLISHABLE_KEY),
+            Prefer: "count=exact"
+          }
+        }).then(function (res) {
+          if (!res.ok) return null;
+          var range = res.headers.get("content-range");
+          var total = range ? range.split("/")[1] : null;
+          var n = total ? Number(total) : NaN;
+          return isFinite(n) ? n : null;
+        }).catch(function () { return null; });
+      });
+    }
+    function fetchCatalog() {
+      return Promise.all([
+        rest("teachers?select=*"),
+        rest("packages?select=*"),
+        rest("courses?select=*"),
+        rest("lectures?select=*&order=position.asc"),
+        rest("homework?select=*"),
+        rest("exams?select=*"),
+        rest("rooms?select=*"),
+        studentsCount()
+      ]).then(function (r) {
+        var teachers = r[0], packages = r[1], courses = r[2], lectures = r[3],
+            homework = r[4], exams = r[5], rooms = r[6], students = r[7];
+        var teacherVMs = teachers.map(function (t) {
+          var pres = TEACHER_PRESENTATION[t.slug] || {};
+          var myPackages = packages.filter(function (p) { return p.teacher_id === t.id; });
+          var myCourses = courses.filter(function (c) { return c.teacher_id === t.id; });
+          var meta = pres.meta || (myPackages.length > 0
+            ? ((myPackages[0].grade || (t.grades || [])[0] || "") + " · " + myCourses.length + " كورس · " + myPackages.length + " باقة")
+            : ((t.grades || [])[0] || ""));
+          return {
+            key: t.slug, id: t.id, name: t.name,
+            subject: pres.subject || t.subject,
+            bio: pres.bio || (t.bio ? t.bio : (t.grades || []).join(" · ")),
+            meta: meta, initials: pres.initials || latinInitials(t.name),
+            courses: myCourses.length
+          };
+        });
+        var pkgRow = packages[0] || null;
+        var courseRow = pkgRow
+          ? (courses.filter(function (c) { return c.package_id === pkgRow.id; })[0] || courses[0] || null)
+          : (courses[0] || null);
+        var pkgTeacher = pkgRow ? teachers.filter(function (t) { return t.id === pkgRow.teacher_id; })[0] : undefined;
+        var pkgTeacherPres = pkgTeacher ? (TEACHER_PRESENTATION[pkgTeacher.slug] || {}) : {};
+        var lectureVMs = lectures
+          .filter(function (l) { return !courseRow || l.course_id === courseRow.id; })
+          .map(function (l) {
+            var m = /^Unit\s+(\d+)/i.exec(l.title);
+            return {
+              key: l.id, id: l.id, n: l.position,
+              unit: m ? "Unit " + m[1] : "Unit 1",
+              title: LECTURE_TITLES[l.position] || l.title,
+              duration: l.duration_min + " دقيقة", durationMin: l.duration_min
+            };
+          });
+        var pkg = pkgRow ? {
+          key: pkgRow.id, id: pkgRow.id,
+          teacher: pkgTeacher ? "مستر " + arabicName(pkgTeacher.name) : "",
+          subject: pkgTeacher ? (pkgTeacherPres.subject || pkgTeacher.subject) : "",
+          title: "باقة السنة الكاملة",
+          grade: pkgRow.grade || "",
+          price: pkgRow.is_free ? "مجانية" : pkgRow.price + " جنيه",
+          duration: (!pkgRow.duration_label || pkgRow.duration_label === "بدون انتهاء")
+            ? "سنة دراسية كاملة — من غير تاريخ انتهاء" : pkgRow.duration_label,
+          includes: [
+            "كورس «" + (courseRow ? courseRow.title : "") + "» كامل",
+            lectureVMs.length + " محاضرات فيديو بجودة عالية",
+            "واجبات بعد كل محاضرة",
+            "امتحانات بتصحيح تلقائي ونتائج فورية",
+            "غرف مجتمع ونقاش مع الزملاء",
+            "مساعد ذكي لمراجعة المنهج في أي وقت"
+          ]
+        } : null;
+        var course = courseRow ? {
+          title: courseRow.title, teacher: pkg ? pkg.teacher : "",
+          subject: pkg ? pkg.subject : "", grade: pkgRow ? (pkgRow.grade || "") : ""
+        } : null;
+        var homeworkVMs = homework
+          .filter(function (h) { return !courseRow || h.course_id === courseRow.id; })
+          .map(function (h, i) {
+            var sep = h.title.indexOf(":");
+            return {
+              key: h.id, id: h.id,
+              lecture: "Lesson " + (i + 1),
+              title: sep > 0 ? h.title.slice(0, sep).trim() : h.title,
+              q: sep > 0 ? h.title.slice(sep + 1).trim() : h.title,
+              due: h.due_label || ""
+            };
+          });
+        var roomVMs = rooms.map(function (rm) {
+          return { key: rm.id, id: rm.id, name: rm.name, desc: ROOM_DESCRIPTIONS[rm.kind] || "" };
+        });
+        var examRow = courseRow
+          ? (exams.filter(function (e) { return e.course_id === courseRow.id; })[0] || exams[0] || null)
+          : (exams[0] || null);
+        return {
+          teachers: teacherVMs, pkg: pkg, course: course, lectures: lectureVMs,
+          homework: homeworkVMs, rooms: roomVMs,
+          exam: examRow ? { id: examRow.id, title: examRow.title } : null,
+          courseCount: courses.length, studentsCount: students
+        };
+      });
+    }
+
+    /* ---------------- student data ---------------- */
+    function fetchStudentData(session) {
+      var uid = session.userId;
+      return Promise.all([
+        rest("profiles?id=eq." + uid + "&select=*"),
+        rest("enrollments?student_id=eq." + uid + "&select=package_id,activated_at"),
+        rest("lecture_progress?student_id=eq." + uid + "&select=lecture_id,watched,saved"),
+        rest("homework_submissions?student_id=eq." + uid + "&select=homework_id,answer,submitted_at&order=submitted_at.desc"),
+        rest("exam_attempts?student_id=eq." + uid + "&select=id,score,total,created_at&order=created_at.desc"),
+        rest("notifications?user_id=eq." + uid + "&select=id,title,body,is_read,created_at&order=created_at.desc&limit=50")
+      ]).then(function (r) {
+        var p = r[0][0];
+        if (!p) throw new Error("لم يتم العثور على ملفك الشخصي.");
+        var notifications = r[5].map(function (n) {
+          return { id: n.id, title: n.title, body: n.body || "", isRead: n.is_read, createdAt: n.created_at };
+        });
+        return {
+          userId: uid,
+          profile: {
+            name: p.full_name, username: p.username || "", grade: p.grade || "",
+            bio: p.bio || "", phone: p.phone || "", parentPhone: p.parent_phone || "",
+            email: session.email
+          },
+          enrollments: r[1].map(function (e) { return { packageKey: e.package_id, enrolledAt: e.activated_at }; }),
+          lectures: r[2].map(function (l) { return { lectureKey: l.lecture_id, watched: l.watched, saved: l.saved }; }),
+          homework: r[3].map(function (h) { return { assignmentKey: h.homework_id, answer: h.answer, submittedAt: h.submitted_at }; }),
+          attempts: r[4].map(function (a) { return { id: a.id, score: a.score, total: a.total, createdAt: a.created_at }; }),
+          notifications: notifications,
+          unread: notifications.filter(function (n) { return !n.isRead; }).length
+        };
+      });
+    }
+    function enrollPackage(userId, packageId) {
+      return rest("enrollments", {
+        method: "POST",
+        body: { student_id: userId, package_id: packageId },
+        prefer: "return=minimal"
+      }).catch(function (e) {
+        if (e instanceof Error && /23505|duplicate|conflict/i.test(e.message)) return;
+        throw e;
+      });
+    }
+    function upsertProgress(userId, lectureId, watched, saved) {
+      return rest("lecture_progress", {
+        method: "POST",
+        body: { student_id: userId, lecture_id: lectureId, watched: watched, saved: saved, updated_at: new Date().toISOString() },
+        prefer: "resolution=merge-duplicates,return=minimal"
+      });
+    }
+    function submitHomeworkAnswer(userId, homeworkId, answer) {
+      return rest("homework_submissions", {
+        method: "POST",
+        body: { homework_id: homeworkId, student_id: userId, answer: answer },
+        prefer: "return=minimal"
+      });
+    }
+    function updateProfile(userId, fields) {
+      return rest("profiles?id=eq." + userId, { method: "PATCH", body: fields, prefer: "return=minimal" });
+    }
+    function markAllNotificationsRead(userId) {
+      return rest("notifications?user_id=eq." + userId + "&is_read=eq.false", {
+        method: "PATCH", body: { is_read: true }, prefer: "return=minimal"
+      });
+    }
+    function fetchExamQuestions(examId) {
+      return rest("exam_questions_public?exam_id=eq." + examId + "&select=id,question,options&order=position.asc")
+        .then(function (rows) {
+          return rows.map(function (r) { return { id: r.id, q: r.question, options: r.options }; });
+        });
+    }
+    function submitExamRpc(examId, answers) {
+      return rest("rpc/submit_exam", { method: "POST", body: { p_exam: examId, p_answers: answers } });
+    }
+    function fetchPosts(roomId) {
+      return rest("posts?room_id=eq." + roomId + "&select=id,author_id,body,created_at&order=created_at.desc&limit=100")
+        .then(function (rows) {
+          var ids = [];
+          rows.forEach(function (r) { if (ids.indexOf(r.author_id) === -1) ids.push(r.author_id); });
+          var names = {};
+          var done = function () {
+            return rows.map(function (r) {
+              return { id: r.id, author: names[r.author_id] || "طالب", body: r.body, createdAt: r.created_at };
+            });
+          };
+          if (!ids.length) return done();
+          return rest("profiles?id=in.(" + ids.join(",") + ")&select=id,full_name")
+            .then(function (profiles) {
+              profiles.forEach(function (p) { names[p.id] = p.full_name; });
+              return done();
+            }).catch(function () { return done(); });
+        });
+    }
+    function addPost(userId, roomId, body) {
+      return rest("posts", {
+        method: "POST",
+        body: { room_id: roomId, author_id: userId, body: body },
+        prefer: "return=minimal"
+      });
+    }
+    function fetchChat(userId) {
+      return rest("ai_chats?user_id=eq." + userId + "&select=id,role,message&order=created_at.asc&limit=100")
+        .then(function (rows) {
+          return rows.map(function (r) {
+            return { id: r.id, role: r.role === "assistant" ? "assistant" : "user", body: r.message };
+          });
+        });
+    }
+    function logChat(userId, role, message) {
+      return rest("ai_chats", {
+        method: "POST",
+        body: { user_id: userId, role: role, message: message },
+        prefer: "return=minimal"
+      });
+    }
+
+    /* ---------------- AI assistant (built-in course knowledge) ---------------- */
+    function assistantReply(q) {
+      var s = (q || "").toLowerCase();
+      var has = function () {
+        for (var i = 0; i < arguments.length; i++) if (s.indexOf(arguments[i]) !== -1) return true;
+        return false;
+      };
+      if (has("خوارزم", "algorithm")) {
+        return "الخوارزمية (Algorithm) هي مجموعة خطوات مرتبة ومنطقية بنمشي عليها خطوة خطوة عشان نحل مشكلة أو ننفذ مهمة معينة — زي وصفة الأكل بالظبط: مدخلات، خطوات واضحة بالترتيب، وفي الآخر نتيجة. أي برنامج في الدنيا هو في الأصل خوارزمية مكتوبة بلغة الكمبيوتر يفهمها.";
+      }
+      if (has("قطط", "كلاب", "cats", "dogs", "صور")) {
+        return "مثال القطط والكلاب هو أشهر مثال لتعليم الذكاء الاصطناعي التمييز بين الحاجات: بندّي النموذج مجموعة كبيرة من الصور المصنّفة (دي قطة ودي كلب)، وهو بيتعلم بنفسه الفروق بينهم — شكل الودان، والمناخير، والفرو. بعد التدريب، لما يشوف صورة جديدة يقدر يخمّن دي قطة ولا كلب من غير ما حد يقوله قاعدة ثابتة.";
+      }
+      if (has("فرق", "تقليدي", "عادية", "difference")) {
+        return "الفرق الأساسي: في البرمجة التقليدية الإنسان هو اللي بيكتب القواعد والخطوات كلها، والكمبيوتر بينفذها زي ما هي. أما في الذكاء الاصطناعي فإحنا بندّي النموذج بيانات وأمثلة كتير، وهو اللي بيستنتج القواعد بنفسه. يعني: برمجة عادية = قواعد + بيانات ← نتيجة، وذكاء اصطناعي = بيانات + نتائج ← النموذج يتعلم القواعد.";
+      }
+      if (has("يتعلم", "تعلم", "تدريب", "بيانات", "machine learning", "تعلم آلي", "تعلّم")) {
+        return "الذكاء الاصطناعي بيتعلم من البيانات، والبيانات هي «وقوده» الأساسي. التعلم الآلي (Machine Learning) فرع من الذكاء الاصطناعي النظام فيه بيحلل أمثلة كتير، يكتشف الأنماط اللي فيها، ويبني نموذج يقدر يتنبأ أو يقرر في حالات جديدة — وكل ما البيانات كانت أكتر وأنضف، كان التعلم أدق.";
+      }
+      if (has("حياتنا", "يومية", "أمثلة", "امثلة", "examples", "موبايل", "هاتف")) {
+        return "الذكاء الاصطناعي حوالينا كل يوم: المساعد الصوتي في الموبايل، اقتراحات الفيديوهات والأغاني على المنصات، ترجمة جوجل، فلاتر الكاميرا، وحتى ترتيب نتائج البحث. كل دي نماذج اتعلمت من بيانات استخدام ملايين الناس عشان تديك تجربة أنسب ليك.";
+      }
+      if (has("صناعة", "مصانع", "industry", "صناعي")) {
+        return "في الصناعة، الذكاء الاصطناعي بيستخدم في الصيانة التنبؤية (يتنبأ بعطل الماكينة قبل ما يحصل)، ومراقبة جودة المنتجات بالكاميرات الذكية، وتنظيم خطوط الإنتاج والمخازن. النتيجة: أعطال أقل، جودة أعلى، وتوفير في الوقت والتكلفة.";
+      }
+      if (has("أولى", "الاولى", "المحاضرة الأولى", "تكنولوجيا المعلومات", "تحول", "مجتمع")) {
+        return "المحاضرة الأولى عن تطوّر تكنولوجيا المعلومات والتحول الاجتماعي: أهم أفكارها إن تطور أدوات الاتصال والمعلومات غيّر طريقة تواصلنا وشغلنا وتعلمنا تمامًا — من الرسائل الورقية للتواصل الفوري، ومن الشغل المكتبي للشغل عن بُعد، ومن الكتاب الورقي للمنصات التعليمية زي اللي انت عليها دلوقتي.";
+      }
+      if (has("تانية", "الثانية", "بيشتغل")) {
+        return "المحاضرة التانية بتشرح إزاي الذكاء الاصطناعي بيشتغل: بنبدأ من الخوارزمية (خطوات مرتبة لحل مشكلة)، وبعدين الفرق بين البرمجة التقليدية اللي الإنسان بيكتب قواعدها، والذكاء الاصطناعي اللي بيتعلم القواعد من البيانات — وأشهر مثال عندنا هو تدريب نموذج يميّز بين صور القطط والكلاب.";
+      }
+      if (has("تالتة", "الثالثة")) {
+        return "المحاضرة التالتة عن الذكاء الاصطناعي في حياتنا اليومية والصناعة: في حياتنا بنقابله في المساعد الصوتي واقتراحات المنصات والترجمة، وفي الصناعة بيستخدم في الصيانة التنبؤية ومراقبة الجودة وتنظيم خطوط الإنتاج.";
+      }
+      if (has("سلام", "اهلا", "أهلا", "hello", "hi")) {
+        return "أهلًا بيك 👋 أنا مساعدك في كورس البرمجة والذكاء الاصطناعي. اسألني عن أي فكرة في المحاضرات التلاتة — زي الخوارزميات، أو الفرق بين البرمجة العادية والذكاء الاصطناعي، أو مثال القطط والكلاب — وأنا أشرحهالك ببساطة.";
+      }
+      if (has("شكرا", "شكرًا")) {
+        return "العفو 🙏 كمّل مذاكرة، ولو وقفت معاك أي فكرة في الكورس ارجع اسألني على طول.";
+      }
+      if (has("امتحان", "اختبار", "درجات", "نتيجة")) {
+        return "الامتحان عندك في قسم «الامتحانات» هنا في لوحتك: 8 أسئلة اختيارية على المحاضرات التلاتة، وبيتصحح تلقائيًا على السيرفر والنتيجة بتظهر فورًا وبتتحفظ في حسابك. راجع الخوارزميات والفرق بين البرمجة التقليدية والذكاء الاصطناعي ومثال القطط والكلاب كويس قبل ما تبدأ.";
+      }
+      if (has("واجب")) {
+        return "الواجبات هتلاقيها في قسم «الواجبات» في لوحتك، وكل واجب مربوط بمحاضرته. اكتب إجابتك بخطوات مرتبة وبأسلوبك، وسلّمها من نفس القسم — وهتلاقي آخر إجابة سلّمتها محفوظة هناك.";
+      }
+      return "سؤال حلو! أنا متخصص في كورس البرمجة والذكاء الاصطناعي بتاعك، فخليني ألخص لك الصورة: الكورس 3 محاضرات — تطوّر تكنولوجيا المعلومات والتحول الاجتماعي، وإزاي الذكاء الاصطناعي بيشتغل (خوارزميات وتعلم من البيانات)، والذكاء الاصطناعي في حياتنا والصناعة. جرّب تسألني عن فكرة معينة منهم، زي «إيه هي الخوارزمية؟» أو «إزاي الذكاء الاصطناعي بيتعلم؟» وهشرحهالك بالتفصيل.";
+    }
+
+    /* ---------------- static content (same as the twin) ---------------- */
+    var FAQS = [
+      { q: "إزاي أبدأ على المنصة؟", a: "اعمل حسابك، اختار مدرسك حسب المادة والصف الدراسي، راجع الباقة واشترك فيها، وبعدها هتلاقي محاضراتك وواجباتك وامتحاناتك في لوحة الطالب." },
+      { q: "إزاي أشترك في باقة؟", a: "من صفحة الباقات اختار الباقة المناسبة واضغط اشتراك. باقة مستر محمد هاني مجانية وبتتفعّل على حسابك فورًا من غير أي دفع." },
+      { q: "إزاي أتواصل مع زمايلي والمدرسين جوه المنصة؟", a: "من قسم المجتمع هتلاقي غرف شات حسب صفك وكورساتك زي «الشله» و«نقاش الكورس» و«ساحة تانية ثانوي»، وتقدر تكتب وترد على زمايلك في أي وقت." },
+      { q: "الامتحانات بتتصحح إزاي؟", a: "الأسئلة الاختيارية بتتصحح تلقائيًا والنتيجة بتظهر فورًا بعد التسليم، والأسئلة المقالية بيصححها المدرس بنفسه وبتوصلك النتيجة كاملة بعد الاعتماد." },
+      { q: "هل فيه حصص مباشرة؟", a: "أيوه، المدرسين بيعلنوا عن حصص لايف بمشاركة الشاشة، وهتلاقيها في قسم البث المباشر في لوحتك مع إشعار قبل ما تبدأ." }
+    ];
+    var FEATURES = [
+      { icon: "▦", title: "كل أدواتك في مكان واحد", body: "لوحة واضحة تقودك خطوة بخطوة: محاضرات مرتبة، واجبات متعددة الصيغ، ومتابعة مستمرة لتقدمك." },
+      { icon: "✉", title: "مجتمع ومكالمات دراسية", body: "غرف شات حسب صفك وكورساتك، محادثات خاصة مع الزملاء والمدرسين، ومكالمات صوتية وفيديو مباشرة." },
+      { icon: "◉", title: "بث مباشر ومساعد ذكي", body: "حصص لايف بمشاركة الشاشة، مع مساعد ذكي للإجابة على أسئلتك ومراجعة المنهج في أي وقت." },
+      { icon: "✓", title: "امتحانات بتصحيح واضح", body: "الاختياري يتصحح تلقائيًا، والمقالي يصححه المدرس بنفسه، وبتوصلك النتيجة كاملة بعد الاعتماد." }
+    ];
+    var STAGES = {
+      "المرحلة الثانوية": ["الصف الأول الثانوي", "الصف الثاني الثانوي", "الصف الثالث الثانوي"],
+      "المرحلة الإعدادية": ["الصف الأول الإعدادي", "الصف الثاني الإعدادي", "الصف الثالث الإعدادي"],
+      "المرحلة الابتدائية": ["الصف الأول الابتدائي", "الصف الثاني الابتدائي", "الصف الثالث الابتدائي", "الصف الرابع الابتدائي", "الصف الخامس الابتدائي", "الصف السادس الابتدائي"]
+    };
+    var ALL_GRADES = [];
+    Object.keys(STAGES).forEach(function (k) { ALL_GRADES = ALL_GRADES.concat(STAGES[k]); });
+    var STEPS = [
+      { n: 1, icon: "🔍", title: "اختار مدرسك", body: "تصفّح دليل المدرسين وقارن بينهم حسب المادة والصف الدراسي لحد ما تلاقي المدرس المناسب ليك." },
+      { n: 2, icon: "🧾", title: "اشترك في باقتك", body: "اختار الباقة المناسبة واطلب الاشتراك، وهيتم تفعيلها على حسابك بعد تأكيد الدفع — والباقات المجانية بتتفعّل فورًا." },
+      { n: 3, icon: "🎓", title: "ذاكر في أي وقت", body: "محاضراتك وواجباتك وامتحاناتك موجودة في لوحتك على طول، ذاكر من الموبايل أو الكمبيوتر في أي وقت." },
+      { n: 4, icon: "📈", title: "تابع تقدمك", body: "شريط تقدم لكل كورس، ونتائج امتحاناتك أول بأول، وإشعارات بكل جديد من مدرسك." }
+    ];
+    var TABS = [
+      { key: "home", label: "الرئيسية", icon: "⌂" },
+      { key: "courses", label: "كورساتي", icon: "▦" },
+      { key: "homework", label: "الواجبات", icon: "✎" },
+      { key: "exams", label: "الامتحانات", icon: "📝" },
+      { key: "live", label: "البث المباشر", icon: "◉" },
+      { key: "community", label: "المجتمع", icon: "✉" },
+      { key: "ai", label: "المساعد الذكي", icon: "🤖" },
+      { key: "notifications", label: "الإشعارات", icon: "🔔" },
+      { key: "settings", label: "الإعدادات", icon: "⚙" }
+    ];
+
+    /* ---------------- helpers ---------------- */
+    function esc(s) {
+      return String(s == null ? "" : s)
+        .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+    }
+    function fmtDate(iso) {
+      try { return new Date(iso).toLocaleDateString("ar-EG", { day: "numeric", month: "long", year: "numeric" }); }
+      catch (e) { return ""; }
+    }
+    function fmtTime(iso) {
+      try { return new Date(iso).toLocaleString("ar-EG", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }); }
+      catch (e) { return ""; }
+    }
+    function logoMark(cls) {
+      return '<svg viewBox="0 0 48 48" class="' + (cls || "") + '" width="40" height="40" role="img" aria-label="شعار المنصة" aria-hidden="true">'
+        + '<defs><linearGradient id="logo-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#2563eb"/></linearGradient></defs>'
+        + '<path d="M24 12.5C19.5 8.8 13 7.6 6.5 8.6v25.2c6.5-1 13 .2 17.5 3.9 4.5-3.7 11-4.9 17.5-3.9V8.6c-6.5-1-13 .2-17.5 3.9Z" fill="url(#logo-g)"/>'
+        + '<path d="M24 12.5v25.2" stroke="#0a1930" stroke-opacity=".28" stroke-width="2"/>'
+        + '<path d="M11 15.8c3.1-.3 6 .2 8.5 1.4M11 21.8c3.1-.3 6 .2 8.5 1.4M28.5 17.2c2.5-1.2 5.4-1.7 8.5-1.4M28.5 23.2c2.5-1.2 5.4-1.7 8.5-1.4" stroke="#fff" stroke-opacity=".8" stroke-width="2" stroke-linecap="round" fill="none"/>'
+        + '<path d="M14.5 6.2 24 3.4l9.5 2.8L24 9z" fill="#0ea5b7"/>'
+        + '<path d="M33.5 6.2v5.1" stroke="#0ea5b7" stroke-width="2" stroke-linecap="round"/>'
+        + '</svg>';
+    }
+    function logo(light) {
+      return '<span class="logo"><span class="lg-mark">' + logoMark() + '</span>'
+        + '<span class="lg-text" style="' + (light ? "color:#fff" : "") + '">My<span style="color:' + (light ? "#38bdf8" : "var(--accent)") + '">Academy</span></span></span>';
+    }
+    function themeBtn() {
+      var dark = state.theme === "dark";
+      var icon = dark
+        ? '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M19.1 4.9l-1.6 1.6M6.5 17.5l-1.6 1.6"/></svg>'
+        : '<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M20.4 14.2A8.6 8.6 0 1 1 9.8 3.6a7 7 0 1 0 10.6 10.6Z"/></svg>';
+      return '<button class="theme-btn" data-act="theme" aria-label="' + (dark ? "الوضع النهاري" : "الوضع الليلي") + '" aria-pressed="' + dark + '">' + icon + '</button>';
+    }
+    function authErrorText(e) {
+      var msg = e instanceof Error ? e.message : "";
+      if (/invalid login credentials/i.test(msg)) return "البريد الإلكتروني أو كلمة المرور غير صحيحة — راجعهم وجرّب تاني.";
+      if (/email not confirmed/i.test(msg)) return "حسابك لسه مش مفعّل — فعّل حسابك من رابط الإيميل الأول، وبعدين سجّل دخولك.";
+      if (/already registered|already exists/i.test(msg)) return "الإيميل ده مسجّل قبل كده — جرّب تسجيل الدخول بيه.";
+      if (/password should be at least/i.test(msg)) return "كلمة المرور لازم تكون 6 حروف على الأقل.";
+      if (/invalid email|email address .* invalid/i.test(msg)) return "البريد الإلكتروني ده مش صالح — اكتب إيميل صحيح.";
+      if (/username/i.test(msg)) return "اسم المستخدم ده مستخدم قبل كده — جرّب اسم تاني.";
+      return "حصلت مشكلة، جرّب تاني بعد شوية.";
+    }
+
+    /* ---------------- app state ---------------- */
+    var state = {
+      view: "landing", // landing | auth | dashboard
+      authMode: "login",
+      theme: "light",
+      session: loadSessionSync(),
+      catalog: null,
+      catalogLoading: true,
+      catalogError: false,
+      student: null,
+      studentLoading: false,
+      studentFailed: false,
+      /* landing ui */
+      stage: "المرحلة الثانوية",
+      step: 1,
+      stepAuto: true,
+      pathStep: 0,
+      teacherQuery: "",
+      subject: "الكل",
+      openFaq: 0,
+      enrollBusy: false,
+      enrollError: false,
+      /* auth ui */
+      confirmSent: false,
+      confirmEmail: "",
+      authError: "",
+      authBusy: false,
+      authDraft: {},
+      /* dashboard ui */
+      tab: "home",
+      openLectureKey: null,
+      player: null, // {playing, elapsed, timer, markedKey}
+      hwAnswers: {},
+      hwErrors: {},
+      hwBusy: false,
+      hwSubmitError: false,
+      examQuestions: null,
+      examLoading: false,
+      examError: false,
+      examStarted: false,
+      examAnswers: [],
+      examResult: null,
+      examBusy: false,
+      examFormError: "",
+      roomId: null,
+      posts: null,
+      postsLoading: false,
+      postDraft: "",
+      postError: "",
+      postBusy: false,
+      postSubmitError: false,
+      chat: null,
+      chatLoading: false,
+      chatDraft: "",
+      chatError: "",
+      chatBusy: false,
+      chatFailed: false,
+      settingsSaved: false,
+      settingsError: "",
+      settingsBusy: false,
+      settingsSaveError: false
+    };
+    try {
+      var savedTheme = localStorage.getItem("myacademy.theme");
+      if (savedTheme === "dark" || savedTheme === "light") state.theme = savedTheme;
+    } catch (e) {}
+    document.documentElement.setAttribute("data-theme", state.theme);
+
+    var appEl = document.getElementById("app");
+
+    function isEnrolled() {
+      var cat = state.catalog, st = state.student;
+      return !!(cat && cat.pkg && st && st.enrollments.some(function (e) { return e.packageKey === cat.pkg.id; }));
+    }
+    function watchedCount() {
+      return state.student ? state.student.lectures.filter(function (l) { return l.watched; }).length : 0;
+    }
+    function courseProgress() {
+      var cat = state.catalog;
+      if (!cat || !cat.lectures.length) return 0;
+      return Math.round((watchedCount() / cat.lectures.length) * 100);
+    }
+
+    /* ---------------- data loading ---------------- */
+    function loadCatalog() {
+      state.catalogLoading = true;
+      return fetchCatalog().then(function (cat) {
+        state.catalog = cat;
+        state.catalogLoading = false;
+        state.catalogError = false;
+      }).catch(function () {
+        state.catalogLoading = false;
+        state.catalogError = true;
+      }).then(function () { render(); });
+    }
+    function loadStudent() {
+      if (!state.session) return Promise.resolve();
+      state.studentLoading = true;
+      state.studentFailed = false;
+      return fetchStudentData(state.session).then(function (st) {
+        state.student = st;
+        state.studentLoading = false;
+      }).catch(function () {
+        state.student = null;
+        state.studentLoading = false;
+        state.studentFailed = true;
+      }).then(function () { render(); });
+    }
+
+    /* ---------------- LANDING ---------------- */
+    function renderLanding() {
+      var cat = state.catalog;
+      var session = state.session;
+      var pkg = cat ? cat.pkg : null;
+      var enrolled = isEnrolled();
+      var subjectOrder = ["Science", "Mathematics", "برمجة وذكاء اصطناعي"];
+      var allSubjects = cat ? cat.teachers.map(function (t) { return t.subject; }) : [];
+      var subjects = ["الكل"]
+        .concat(subjectOrder.filter(function (s) { return allSubjects.indexOf(s) !== -1; }))
+        .concat(allSubjects.filter(function (s, i) { return allSubjects.indexOf(s) === i && subjectOrder.indexOf(s) === -1; }));
+      var q = state.teacherQuery.trim().toLowerCase();
+      var teachers = cat ? cat.teachers.filter(function (t) {
+        return (state.subject === "الكل" || t.subject === state.subject) &&
+          (q === "" || t.name.toLowerCase().indexOf(q) !== -1 || t.subject.indexOf(state.teacherQuery) !== -1);
+      }) : [];
+      var activeStep = STEPS.filter(function (s) { return s.n === state.step; })[0] || STEPS[0];
+      var stats = [
+        { n: cat ? cat.teachers.length : 0, l: "مدرس" },
+        { n: cat ? cat.courseCount : 0, l: "كورس" },
+        { n: cat ? cat.lectures.length : 0, l: "محاضرة" },
+        { n: cat && cat.studentsCount != null ? cat.studentsCount : 0, l: "طالب مسجل" }
+      ];
+      var pathSteps = [
+        { t: "اختار مدرسك", d: "حسب المادة والصف الدراسي", icon: "🔍" },
+        { t: "راجع الباقة", d: "تفاصيل السعر والمدة والمحتوى", icon: "🧾" },
+        { t: "ذاكر وتواصل", d: "محاضرات، مجتمع ومكالمات، وامتحانات", icon: "💬" }
+      ];
+      var html = "";
+      /* header */
+      html += '<header class="site-header" id="site-header"><div class="wrap header-in">'
+        + logo()
+        + '<nav class="main-nav" aria-label="التنقل الرئيسي">'
+        + '<span class="nav-active">الرئيسية</span>'
+        + '<button class="nav-link" data-act="scroll" data-to="teachers">المدرسون</button>'
+        + '<button class="nav-link" data-act="scroll" data-to="packages">الباقات</button>'
+        + '<button class="nav-link" data-act="scroll" data-to="app">تحميل التطبيقات</button>'
+        + '<button class="nav-link" data-act="scroll" data-to="faq">عن المنصة</button>'
+        + '<button class="nav-link" data-act="scroll" data-to="footer">تواصل معنا</button>'
+        + '</nav>'
+        + '<div class="header-actions">'
+        + '<button class="btn btn-outline btn-sm hide-sm" data-act="scroll" data-to="app">⬇ حمّل التطبيق</button>'
+        + themeBtn();
+      if (session) {
+        html += '<button class="btn btn-accent btn-sm" data-act="enter">لوحة الطالب ←</button>';
+      } else {
+        html += '<button class="btn btn-outline btn-sm" data-act="go-login">تسجيل الدخول</button>'
+          + '<button class="btn btn-accent btn-sm" data-act="go-register">حساب جديد</button>';
+      }
+      html += '</div></div></header>';
+
+      /* hero */
+      html += '<section class="hero"><div class="hero-grid" aria-hidden="true"></div><div class="hero-shade" aria-hidden="true"></div>'
+        + '<div class="glow glow-drift" style="top:-6rem;inset-inline-start:8%;width:18rem;height:18rem;background:rgba(59,130,246,.25)" aria-hidden="true"></div>'
+        + '<div class="glow glow-drift" style="bottom:0;inset-inline-end:4%;width:20rem;height:20rem;background:rgba(45,212,191,.2);animation-delay:-5s" aria-hidden="true"></div>'
+        + '<div class="wrap hero-in"><div>'
+        + '<p class="anim-rise" style="font-size:.9rem;font-weight:600;color:#5eead4">🎓 منصتك التعليمية</p>'
+        + '<h1 class="anim-rise" style="animation-delay:80ms">مدرسك المناسب،<br/>ومحتواك الدراسي<br/><span class="grad-text">في مكان واحد</span></h1>'
+        + '<p class="hero-sub anim-rise" style="animation-delay:160ms">قارن المدرسين والباقات حسب صفك، ثم تابع المحاضرات والواجبات والامتحانات، وتواصل مع زملائك ومدرّسك في مجتمع تفاعلي بالشات والمكالمات.</p>'
+        + '<div class="hero-cta anim-rise" style="animation-delay:240ms">'
+        + '<button class="btn btn-accent" data-act="scroll" data-to="teachers">اكتشف المدرسين ←</button>'
+        + '<button class="btn btn-ghost-w" data-act="scroll" data-to="app">⬇ حمّل التطبيق دلوقتي</button>'
+        + '<button class="btn btn-ghost-w" data-act="scroll" data-to="how">كيف تبدأ؟</button>'
+        + '</div>'
+        + '<ul class="hero-checks anim-rise" style="animation-delay:320ms"><li>✓ محاضرات وبث مباشر منظم</li><li>✓ مجتمع طلابي ومكالمات صوت وفيديو</li><li>✓ واجبات وامتحانات ونتائج واضحة</li></ul>'
+        + '</div>'
+        + '<div class="anim-rise" style="animation-delay:200ms"><div class="path-card float-slow">'
+        + '<span class="path-check" aria-hidden="true">✓</span>'
+        + '<div class="row-between"><div><p style="font-size:.75rem;color:#cbd5e1">مسارك الدراسي</p><p style="margin-top:.25rem;font-weight:700">ابدأ باختيارك</p></div>' + logoMark() + '</div>'
+        + '<div style="margin-top:1.25rem;display:grid;gap:.75rem">';
+      pathSteps.forEach(function (s, i) {
+        html += '<button class="path-step' + (state.pathStep === i ? " on" : "") + '" data-act="path-step" data-i="' + i + '" aria-pressed="' + (state.pathStep === i) + '">'
+          + '<span class="path-num">' + ["١", "٢", "٣"][i] + '</span>'
+          + '<span style="flex:1;min-width:0"><span style="display:block;font-weight:600">' + s.t + '</span><span style="display:block;font-size:.75rem;color:#cbd5e1">' + s.d + '</span></span>'
+          + '<span aria-hidden="true">' + s.icon + '</span></button>';
+      });
+      html += '</div><div class="path-bar"><div style="width:' + ((state.pathStep + 1) / 3 * 100) + '%"></div></div>'
+        + '<button style="margin-top:1rem;font-size:.9rem;font-weight:600;color:#5eead4;min-height:2.25rem" data-act="scroll" data-to="packages">تصفّح الباقات الدراسية ←</button>'
+        + '</div></div></div>'
+        + '<div class="wrap stats-bar"><div class="stats-grid">';
+      stats.forEach(function (s) {
+        html += '<div><p class="stat-n"><span data-count="' + s.n + '">0</span></p><p class="stat-l">' + s.l + '</p></div>';
+      });
+      html += '</div></div></section>';
+
+      /* features */
+      html += '<section class="wrap section" style="padding-top:3.5rem"><div class="row-between">'
+        + '<div><p class="kicker">تجربة دراسة مرتبة</p><h2 class="h2">أدوات الدراسة كلها على منصتك التعليمية</h2></div>'
+        + '<button class="accent" style="font-size:.9rem;font-weight:600" data-act="scroll" data-to="how">اعرف أكثر عن المنصة ←</button></div>'
+        + '<div class="grid-features">';
+      FEATURES.forEach(function (f, i) {
+        html += '<div class="rv" data-rv="feat-' + i + '" style="transition-delay:' + (i * 90) + 'ms;height:100%"><article class="card feature-card">'
+          + '<span class="feature-ic">' + f.icon + '</span><h3 style="margin-top:.75rem;font-size:1rem">' + f.title + '</h3>'
+          + '<p class="dim" style="margin-top:.4rem;font-size:.9rem;line-height:1.7">' + f.body + '</p></article></div>';
+      });
+      html += '</div></section>';
+
+      /* how to start */
+      html += '<section class="wrap section" id="how" style="scroll-margin-top:6rem"><p class="kicker">خطوات بسيطة</p><h2 class="h2">كيف تبدأ رحلتك؟</h2>'
+        + '<div class="steps-grid"><div>';
+      STEPS.forEach(function (s) {
+        html += '<button class="step-btn' + (state.step === s.n ? " on" : "") + '" data-act="step" data-n="' + s.n + '" aria-pressed="' + (state.step === s.n) + '">'
+          + '<span class="step-num">' + s.n + '</span><span class="step-title">' + s.title + '</span></button>';
+      });
+      html += '</div><div class="step-panel"><div class="hero-grid" aria-hidden="true"></div>'
+        + '<div class="anim-slide" style="position:relative">' + stepPanelInner(activeStep) + '</div></div></div></section>';
+
+      /* stages */
+      html += '<section class="wrap section" style="padding-block:1.5rem"><p class="kicker">تصفّح حسب صفك</p><h2 class="h2">اختار مرحلتك الدراسية</h2>'
+        + '<div class="tabs-row" role="tablist" aria-label="المراحل الدراسية">';
+      Object.keys(STAGES).forEach(function (s) {
+        html += '<button class="stage-tab' + (state.stage === s ? " on" : "") + '" role="tab" aria-selected="' + (state.stage === s) + '" data-act="stage" data-s="' + esc(s) + '">' + s + '</button>';
+      });
+      html += '</div><div class="grades-grid">';
+      (STAGES[state.stage] || []).forEach(function (g) {
+        html += '<button class="grade-btn" data-act="scroll" data-to="packages">' + g + '<span class="accent">←</span></button>';
+      });
+      html += '</div></section>';
+
+      /* packages */
+      html += '<section class="wrap section" id="packages" style="scroll-margin-top:6rem"><p class="kicker">الباقات الدراسية</p><h2 class="h2">باقات المدرسين</h2><div class="pkg-grid"><div class="rv" data-rv="pkg">';
+      if (pkg) {
+        html += '<article class="pkg-card"><div class="row-between" style="align-items:flex-start">'
+          + '<div><p style="font-size:.9rem;font-weight:600;color:var(--teal)">' + esc(pkg.subject) + '</p>'
+          + '<h3 style="margin-top:.25rem;font-size:1.25rem;font-weight:800">' + esc(pkg.title) + ' — ' + esc(pkg.teacher) + '</h3>'
+          + '<p class="dim" style="margin-top:.25rem;font-size:.9rem">' + esc(pkg.grade) + ' · ' + esc(pkg.duration) + '</p></div>'
+          + '<p class="pkg-price">' + esc(pkg.price) + '</p></div>'
+          + '<ul class="pkg-includes">';
+        pkg.includes.forEach(function (inc) {
+          html += '<li style="display:flex;gap:.5rem"><span style="color:#14b8a6">✓</span> ' + esc(inc) + '</li>';
+        });
+        html += '</ul>';
+        if (enrolled) {
+          html += '<button class="btn btn-teal" style="margin-top:1.25rem" data-act="enter">الباقة مفعّلة على حسابك — افتح لوحتك ←</button>';
+        } else {
+          html += '<button class="btn btn-accent" style="margin-top:1.25rem" data-act="enroll-landing"' + (state.enrollBusy ? " disabled" : "") + '>'
+            + (state.enrollBusy ? "جاري التفعيل…" : "اشترك مجانًا دلوقتي") + '</button>';
+        }
+        if (state.enrollError) html += '<p class="err" style="margin-top:.5rem">حصلت مشكلة في الاشتراك، جرّب تاني.</p>';
+        html += '</article>';
+      } else {
+        html += '<div class="pkg-card" style="display:grid;place-items:center"><p class="dim" style="font-size:.9rem">'
+          + (state.catalogLoading ? "جاري تحميل الباقات…" : "مفيش باقات منشورة دلوقتي.") + '</p></div>';
+      }
+      html += '</div><div class="rv" data-rv="pkg-side" style="transition-delay:120ms"><div class="card" style="height:100%;padding:1.5rem">'
+        + '<h3 style="font-weight:800">باقات تانية قريبًا</h3>'
+        + '<p class="dim" style="margin-top:.5rem;font-size:.9rem;line-height:1.7">مستر Mohamed Saad (Mathematics) ومس Rania Mohamed (Science) لسه معندهمش باقات منشورة. أول ما ينزّلوا باقاتهم هتظهر هنا وفي لوحتك على طول.</p>'
+        + '<button class="btn btn-outline btn-sm" style="margin-top:1rem" data-act="scroll" data-to="teachers">شوف صفحات المدرسين ←</button>'
+        + '</div></div></div></section>';
+
+      /* teachers */
+      html += '<section class="band" id="teachers" style="scroll-margin-top:6rem"><div class="wrap section">'
+        + '<div class="row-between"><div><p class="kicker">اختار اللي يناسبك</p><h2 class="h2">تعرّف على المدرسين</h2></div>'
+        + '<p class="dim" style="font-size:.9rem">ابحث بالاسم أو المادة، أو تصفّح الدليل الكامل.</p></div>'
+        + '<div style="margin-top:1.5rem;display:flex;flex-wrap:wrap;gap:.75rem;align-items:center">'
+        + '<label class="sr-only" for="teacher-search">ابحث عن مدرس أو مادة</label>'
+        + '<input id="teacher-search" type="text" value="' + esc(state.teacherQuery) + '" placeholder="ابحث عن مدرس أو مادة…" class="input" style="margin-top:0;max-width:24rem;background:var(--surface)" />'
+        + '<div style="display:flex;flex-wrap:wrap;gap:.5rem">';
+      subjects.forEach(function (s) {
+        html += '<button class="chip ' + (state.subject === s ? "on" : "off") + '" data-act="subject" data-s="' + esc(s) + '" aria-pressed="' + (state.subject === s) + '">' + esc(s) + '</button>';
+      });
+      html += '</div></div><div class="teachers-grid">';
+      teachers.forEach(function (t, i) {
+        html += '<div class="rv" data-rv="teacher-' + esc(t.key) + '" style="transition-delay:' + (i * 90) + 'ms;height:100%"><article class="card teacher-card">'
+          + '<div style="display:flex;align-items:flex-start;gap:.75rem"><span class="avatar">' + esc(t.initials) + '</span>'
+          + '<div style="min-width:0"><h3 style="font-weight:800;line-height:1.6">' + esc(t.name) + '</h3>'
+          + '<p style="font-size:.9rem;font-weight:600;color:var(--teal)">' + esc(t.subject) + '</p></div></div>'
+          + '<p class="dim clamp4" style="margin-top:.75rem;font-size:.9rem;line-height:1.7">' + esc(t.bio) + '</p>'
+          + '<p class="dim" style="margin-top:.5rem;font-size:.75rem;font-weight:500">' + esc(t.meta) + '</p>';
+        if (t.courses > 0) {
+          html += '<button class="btn btn-accent btn-sm" style="margin-top:1rem" data-act="scroll" data-to="packages">شوف الباقة والكورس ←</button>';
+        } else {
+          html += '<p class="dim" style="margin-top:1rem;border-radius:.75rem;background:var(--surface-alt);padding:.6rem 1rem;text-align:center;font-size:.9rem;font-weight:500">لا توجد باقات منشورة حاليًا</p>';
+        }
+        html += '</article></div>';
+      });
+      if (!teachers.length) {
+        html += '<p class="card dim" style="padding:1.5rem;text-align:center">'
+          + (state.catalogLoading ? "جاري تحميل المدرسين…" : "مفيش مدرس مطابق لبحثك — جرّب كلمة تانية.") + '</p>';
+      }
+      html += '</div></div></section>';
+
+      /* FAQ */
+      html += '<section class="wrap section" id="faq" style="scroll-margin-top:6rem"><h2 class="h2">أسئلة شائعة</h2><div style="margin-top:1.5rem;display:grid;gap:.75rem">';
+      FAQS.forEach(function (f, i) {
+        var open = state.openFaq === i;
+        html += '<div class="rv" data-rv="faq-' + i + '" style="transition-delay:' + (i * 60) + 'ms"><div class="faq-item">'
+          + '<button class="faq-q" data-act="faq" data-i="' + i + '" aria-expanded="' + open + '">' + f.q
+          + '<span class="faq-arrow' + (open ? " open" : "") + '">▾</span></button>'
+          + '<div class="faq-a' + (open ? " open" : "") + '"><div><p>' + f.a + '</p></div></div>'
+          + '</div></div>';
+      });
+      html += '</div></section>';
+
+      /* app banner */
+      html += '<section class="wrap" id="app" style="scroll-margin-top:6rem;padding-bottom:3rem"><div class="rv" data-rv="app">'
+        + '<div class="step-panel" style="padding:1.5rem"><div class="hero-grid" aria-hidden="true"></div>'
+        + '<div style="position:relative;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1.25rem">'
+        + '<div style="max-width:36rem"><p style="font-size:.9rem;font-weight:600;color:#5eead4">⬇ تطبيقات المنصة الرسمية (الإصدار 1.0.0)</p>'
+        + '<h2 style="margin-top:.5rem;font-size:1.5rem;font-weight:800">حمّل تطبيق الموبايل أو برنامج الويندوز دلوقتي</h2>'
+        + '<p style="margin-top:.5rem;font-size:.9rem;line-height:1.7;color:#cbd5e1">استقبل المكالمات الصوتية والمرئية برنين الهاتف وشاشة اتصال كاملة، وتابع محاضراتك وامتحاناتك مباشرة على أندرويد وويندوز وiOS.</p></div>'
+        + '<div style="display:flex;flex-wrap:wrap;gap:.75rem">'
+        + '<span class="btn btn-accent" style="cursor:default">🤖 تحميل Android (.apk)</span>'
+        + '<span class="btn btn-ghost-w" style="cursor:default">🪟 تحميل Windows (.exe)</span>'
+        + '<button class="btn btn-accent" data-act="enter">افتح المنصة من المتصفح ←</button>'
+        + '</div></div></div></div></section>';
+
+      /* CTA */
+      html += '<section class="wrap" style="padding-bottom:3.5rem"><div class="rv" data-rv="cta">'
+        + '<div class="step-panel" style="padding:3rem 1.5rem;text-align:center"><div class="hero-grid" aria-hidden="true"></div>'
+        + '<div style="position:relative"><p style="font-size:.9rem;font-weight:600;color:#5eead4">للطالب والمدرسين</p>'
+        + '<h2 style="margin-top:.5rem;font-size:1.875rem;font-weight:800">جاهز تبدأ تجربتك على المنصة؟</h2>'
+        + '<p style="margin:0.75rem auto 0;max-width:36rem;line-height:1.9;color:#cbd5e1">سواء كنت طالبًا تبحث عن مدرسك ومجتمع مذاكرة منظم، أو مدرسًا يريد تقديم محتواه بأسلوب احترافي.</p>'
+        + '<div style="margin-top:1.5rem;display:flex;flex-wrap:wrap;justify-content:center;gap:.75rem">'
+        + '<button class="btn btn-accent" data-act="enter">ابدأ كطالب الآن ←</button>'
+        + '<button class="btn btn-ghost-w" data-act="scroll" data-to="app">⬇ تحميل التطبيقات</button>'
+        + '<button class="btn btn-ghost-w" data-act="go-register">انضم كمدرّس</button>'
+        + '</div></div></div></div></section>';
+
+      /* footer */
+      html += '<footer class="footer" id="footer"><div class="wrap footer-grid">'
+        + '<div>' + logo(true) + '<p style="margin-top:.75rem;font-size:.9rem;line-height:1.7">منصة تعليمية تقدم تجربة تعلم متكاملة للطلاب وأولياء الأمور والمدرسين.</p></div>'
+        + '<nav aria-label="استكشف المنصة"><h3>استكشف المنصة</h3><ul>'
+        + '<li><button data-act="to-top-link">الرئيسية</button></li>'
+        + '<li><button data-act="scroll" data-to="teachers">دليل المدرسين</button></li>'
+        + '<li><button data-act="scroll" data-to="packages">الباقات الدراسية</button></li>'
+        + '<li><button data-act="scroll" data-to="app">تحميل التطبيقات</button></li>'
+        + '<li><button data-act="scroll" data-to="how">كيف تبدأ</button></li></ul></nav>'
+        + '<nav aria-label="الدعم والسياسات"><h3>الدعم والسياسات</h3><ul><li>مركز المساعدة</li><li>الشروط والأحكام</li><li>سياسة الخصوصية</li><li>سياسة الاسترداد</li></ul></nav>'
+        + '<div><h3>تواصل معنا</h3><ul><li>✉ support@myacademy.example</li><li>📍 جمهورية مصر العربية</li></ul>'
+        + '<button class="btn btn-accent btn-sm" style="margin-top:1rem" data-act="enter">ابدأ كطالب الآن ←</button></div>'
+        + '</div><p style="border-top:1px solid rgba(255,255,255,.1);padding-block:1rem;text-align:center;font-size:.75rem">© My Academy 2026 | منصتي التعليمية. جميع الحقوق محفوظة.</p></footer>';
+      return html;
+    }
+
+    /* ---------------- AUTH ---------------- */
+    function renderAuth() {
+      var mode = state.authMode;
+      var html = '<div class="auth-wrap">'
+        + '<button class="accent" style="font-size:.9rem;font-weight:600" data-act="back-landing">→ رجوع للمنصة</button>'
+        + '<div style="margin-top:1.25rem;display:flex;justify-content:center">' + logo() + '</div>';
+      if (state.confirmSent) {
+        html += '<section class="card anim-tab" style="margin-top:1.5rem;padding:1.5rem;text-align:center">'
+          + '<p style="font-size:2.25rem" aria-hidden="true">✉️</p>'
+          + '<h2 style="margin-top:.75rem;font-size:1.25rem;font-weight:800">حسابك اتعمل — فاضل خطوة التأكيد</h2>'
+          + '<p class="dim" style="margin-top:.5rem;font-size:.9rem;line-height:1.9">بعتنا رسالة تأكيد على إيميلك <b style="color:var(--text)">' + esc(state.confirmEmail) + '</b>. افتح الرسالة ودوس رابط التأكيد، وبعدين ارجع سجّل دخولك من هنا.</p>'
+          + '<button class="btn btn-accent" style="margin-top:1.25rem;width:100%" data-act="confirm-to-login">روح لتسجيل الدخول</button>'
+          + '</section>';
+      } else {
+        html += '<section class="card anim-tab" style="margin-top:1.5rem;padding:1.5rem">'
+          + '<div class="auth-tabs" role="tablist" aria-label="الدخول أو إنشاء حساب">'
+          + '<button class="auth-tab' + (mode === "login" ? " on" : "") + '" role="tab" aria-selected="' + (mode === "login") + '" data-act="auth-mode" data-m="login">تسجيل الدخول</button>'
+          + '<button class="auth-tab' + (mode === "register" ? " on" : "") + '" role="tab" aria-selected="' + (mode === "register") + '" data-act="auth-mode" data-m="register">حساب جديد</button>'
+          + '</div>'
+          + '<form class="auth-form" id="auth-form" novalidate>';
+        if (mode === "register") {
+          html += '<div><label class="flabel" for="auth-name">الاسم الكامل</label>'
+            + '<input id="auth-name" class="input" type="text" maxlength="60" placeholder="مثال: زياد محمد" autocomplete="name" value="' + esc(state.authDraft.name || "") + '" /></div>'
+            + '<div><label class="flabel" for="auth-username">اسم المستخدم</label>'
+            + '<input id="auth-username" class="input" type="text" maxlength="30" placeholder="zeyad" dir="ltr" autocomplete="username" value="' + esc(state.authDraft.username || "") + '" /></div>';
+        }
+        html += '<div><label class="flabel" for="auth-email">البريد الإلكتروني</label>'
+          + '<input id="auth-email" class="input" type="email" maxlength="120" placeholder="name@email.com" dir="ltr" autocomplete="email" value="' + esc(state.authDraft.email || "") + '" /></div>'
+          + '<div><label class="flabel" for="auth-password">كلمة المرور</label>'
+          + '<input id="auth-password" class="input" type="password" maxlength="72" placeholder="' + (mode === "register" ? "6 حروف على الأقل" : "كلمة المرور بتاعتك") + '" dir="ltr" autocomplete="' + (mode === "register" ? "new-password" : "current-password") + '" value="' + esc(state.authDraft.password || "") + '" /></div>';
+        if (mode === "register") {
+          html += '<div><label class="flabel" for="auth-phone">رقم الموبايل</label>'
+            + '<input id="auth-phone" class="input" type="tel" maxlength="20" placeholder="01xxxxxxxxx" dir="ltr" autocomplete="tel" value="' + esc(state.authDraft.phone || "") + '" /></div>'
+            + '<div><label class="flabel" for="auth-parent-phone">رقم ولي الأمر</label>'
+            + '<input id="auth-parent-phone" class="input" type="tel" maxlength="20" placeholder="01xxxxxxxxx" dir="ltr" value="' + esc(state.authDraft.parentPhone || "") + '" /></div>'
+            + '<div><label class="flabel" for="auth-grade">الصف الدراسي</label>'
+            + '<select id="auth-grade" class="input">';
+          ALL_GRADES.forEach(function (g) {
+            html += '<option value="' + esc(g) + '"' + (g === (state.authDraft.grade || "الصف الثاني الثانوي") ? " selected" : "") + '>' + g + '</option>';
+          });
+          html += '</select></div>';
+        }
+        if (state.authError) html += '<p class="err">' + esc(state.authError) + '</p>';
+        html += '<button type="submit" class="btn btn-accent" style="width:100%"' + (state.authBusy ? " disabled" : "") + '>'
+          + (state.authBusy ? "جاري التنفيذ…" : (mode === "login" ? "تسجيل الدخول" : "إنشاء الحساب")) + '</button>'
+          + '</form>'
+          + '<p class="dim" style="margin-top:1rem;text-align:center;font-size:.75rem;line-height:1.7">'
+          + (mode === "login"
+            ? "لسه معندكش حساب؟ دوس «حساب جديد» واعمل حسابك في ثواني."
+            : "بعد إنشاء الحساب هتوصلك رسالة تأكيد على إيميلك — فعّل حسابك منها وبعدين سجّل دخولك.")
+          + '</p></section>';
+      }
+      html += '</div>';
+      return html;
+    }
+
+    /* ---------------- DASHBOARD ---------------- */
+    function renderDashboard() {
+      var st = state.student, cat = state.catalog;
+      if (state.studentLoading || !st || !cat) {
+        if (state.studentFailed) {
+          return '<div style="max-width:28rem;margin-inline:auto;padding:4rem 1rem;text-align:center">'
+            + '<p style="font-size:2.25rem" aria-hidden="true">⚠️</p>'
+            + '<h2 style="margin-top:.75rem;font-size:1.25rem;font-weight:800">مش قادرين نحمّل لوحتك</h2>'
+            + '<p class="dim" style="margin-top:.5rem;font-size:.9rem;line-height:1.9">ممكن تكون الجلسة انتهت أو حصلت مشكلة في الاتصال. سجّل دخولك من جديد وجرّب تاني.</p>'
+            + '<button class="btn btn-accent" style="margin-top:1.25rem" data-act="relogin">تسجيل الدخول من جديد</button></div>';
+        }
+        return '<p class="dim" style="padding:2.5rem;text-align:center">جاري تحميل لوحتك…</p>';
+      }
+      var enrolled = isEnrolled();
+      var progress = courseProgress();
+      var html = '<div class="wrap" style="padding-bottom:2.5rem">'
+        + '<div class="dash-head">' + logo()
+        + '<div style="display:flex;align-items:center;gap:.5rem;flex-wrap:wrap">'
+        + '<button class="btn btn-outline btn-sm" style="position:relative" data-act="tab" data-t="notifications" aria-label="الإشعارات">🔔 الإشعارات'
+        + (st.unread > 0 ? '<span class="notif-dot">' + st.unread + '</span>' : "") + '</button>'
+        + themeBtn()
+        + '<button class="btn btn-outline btn-sm" data-act="back-landing">تصفّح المنصة</button>'
+        + '<button class="btn btn-outline btn-sm" style="color:var(--red)" data-act="signout">تسجيل الخروج</button>'
+        + '<span class="user-chip"><span class="user-ava">' + esc(st.profile.name.slice(0, 1)) + '</span>' + esc(st.profile.name) + '</span>'
+        + '</div></div>'
+        + '<div class="dash-grid"><nav class="dash-nav" aria-label="أقسام لوحة الطالب">';
+      TABS.forEach(function (t) {
+        html += '<button class="dash-tab' + (state.tab === t.key ? " on" : "") + '" data-act="tab" data-t="' + t.key + '" aria-pressed="' + (state.tab === t.key) + '">'
+          + '<span aria-hidden="true">' + t.icon + '</span> ' + t.label
+          + (t.key === "notifications" && st.unread > 0 ? '<span class="badge">' + st.unread + '</span>' : "")
+          + '</button>';
+      });
+      html += '</nav><main style="min-width:0"><div class="anim-tab" data-tabpane="' + state.tab + '">';
+      if (state.tab === "home") html += dashHome(st, cat, enrolled, progress);
+      else if (state.tab === "courses") html += dashCourses(st, cat, enrolled);
+      else if (state.tab === "homework") html += dashHomework(st, cat, enrolled);
+      else if (state.tab === "exams") html += dashExams(st, cat, enrolled);
+      else if (state.tab === "live") html += dashLive();
+      else if (state.tab === "community") html += dashCommunity(st, cat);
+      else if (state.tab === "ai") html += dashAssistant();
+      else if (state.tab === "notifications") html += dashNotifications(st);
+      else if (state.tab === "settings") html += dashSettings(st);
+      html += '</div></main></div></div>';
+      return html;
+    }
+
+    function needEnrollHtml() {
+      return '<div class="card" style="padding:1.5rem;text-align:center">'
+        + '<p style="font-size:1.875rem" aria-hidden="true">🔒</p>'
+        + '<h3 style="margin-top:.5rem;font-weight:800">المحتوى ده محتاج اشتراك في الباقة</h3>'
+        + '<p class="dim" style="margin:.25rem auto 0;max-width:28rem;font-size:.9rem;line-height:1.7">باقة مستر محمد هاني للسنة الكاملة مجانية — فعّلها وكل المحاضرات والواجبات والامتحانات هتتفتح لك فورًا.</p>'
+        + '<button class="btn btn-accent" style="margin-top:1rem" data-act="enroll-dash"' + (state.enrollBusy ? " disabled" : "") + '>'
+        + (state.enrollBusy ? "جاري التفعيل…" : "فعّل الباقة المجانية") + '</button>'
+        + (state.enrollError ? '<p class="err" style="margin-top:.5rem">حصلت مشكلة، جرّب تاني.</p>' : "")
+        + '<button class="accent" style="margin-top:.75rem;display:block;width:100%;font-size:.9rem;font-weight:600" data-act="tab" data-t="home">ارجع للرئيسية</button></div>';
+    }
+
+    function dashHome(st, cat, enrolled, progress) {
+      var lectures = cat.lectures, course = cat.course, pkg = cat.pkg;
+      var nextLecture = lectures.filter(function (l) {
+        var p = st.lectures.filter(function (x) { return x.lectureKey === l.key; })[0];
+        return !(p && p.watched);
+      })[0] || lectures[lectures.length - 1];
+      var submittedHw = {};
+      st.homework.forEach(function (h) { submittedHw[h.assignmentKey] = true; });
+      var submittedCount = Object.keys(submittedHw).length;
+      var lastAttempt = st.attempts[0];
+      var avg = st.attempts.length
+        ? Math.round(st.attempts.reduce(function (s, a) { return s + a.score / a.total; }, 0) / st.attempts.length * 100)
+        : null;
+      var html = '<div class="stack-lg">'
+        + '<section class="step-panel" style="padding:1.5rem"><div class="hero-grid" aria-hidden="true"></div><div style="position:relative">'
+        + '<h2 style="font-size:1.25rem;font-weight:800">أهلًا بيك، ' + esc(st.profile.name) + ' 👋</h2>'
+        + '<p style="margin-top:.25rem;font-size:.9rem;color:#cbd5e1">' + esc(st.profile.grade) + ' · @' + esc(st.profile.username) + '</p>';
+      if (enrolled) {
+        html += '<p style="margin-top:1rem;font-size:.9rem">تقدمك في كورس ' + esc(course ? course.title : "") + ': <b>' + progress + '%</b> (' + watchedCount() + ' من ' + lectures.length + ' محاضرات)</p>'
+          + '<div class="pbar" style="margin-top:.5rem;max-width:28rem"><div style="width:' + progress + '%"></div></div>';
+        if (nextLecture && progress < 100) {
+          html += '<button class="btn btn-accent btn-sm" style="margin-top:1rem" data-act="tab" data-t="courses">كمّل من ' + esc(nextLecture.unit) + ' Lesson ' + nextLecture.n + ': ' + esc(nextLecture.title) + ' ←</button>';
+        }
+        if (progress === 100) html += '<p style="margin-top:1rem;font-size:.9rem;font-weight:600;color:#5eead4">🎉 خلّصت كل محاضرات الكورس — برافو عليك!</p>';
+      } else {
+        html += '<p style="margin-top:.75rem;max-width:28rem;font-size:.9rem;line-height:1.7;color:#cbd5e1">لسه مشتركتش في أي باقة. فعّل باقة مستر محمد هاني المجانية وابدأ المذاكرة على طول.</p>'
+          + '<button class="btn btn-accent btn-sm" style="margin-top:1rem" data-act="tab" data-t="courses">شوف الكورس والباقة ←</button>';
+      }
+      html += '</div></section>'
+        + '<section class="stats-mini-grid" aria-label="إحصائياتي">';
+      [
+        { n: watchedCount() + "/" + lectures.length, l: "محاضرات شفتها" },
+        { n: submittedCount + "/" + cat.homework.length, l: "واجبات سلّمتها" },
+        { n: String(st.attempts.length), l: "امتحانات دخلتها" },
+        { n: avg === null ? "—" : avg + "%", l: "متوسط نتائجي" }
+      ].forEach(function (s) {
+        html += '<div class="stat-mini"><p style="font-size:1.5rem;font-weight:800;color:var(--accent)">' + s.n + '</p><p class="dim" style="margin-top:.25rem;font-size:.75rem">' + s.l + '</p></div>';
+      });
+      html += '</section><div class="two-col">'
+        + '<section class="card" style="padding:1.25rem"><h3 style="font-weight:800">اشتراكاتي</h3>';
+      if (enrolled && pkg) {
+        html += '<div style="margin-top:.75rem;border-radius:1rem;background:rgba(37,99,235,.08);padding:1rem">'
+          + '<p style="font-weight:700">' + esc(pkg.title) + ' — ' + esc(pkg.teacher) + '</p>'
+          + '<p class="dim" style="margin-top:.25rem;font-size:.9rem">' + esc(pkg.subject) + ' · ' + esc(pkg.grade) + '</p>'
+          + '<p style="margin-top:.25rem;font-size:.9rem;font-weight:600;color:var(--teal)">فعّالة · ' + esc(pkg.price) + ' · من غير تاريخ انتهاء</p>';
+        if (lastAttempt) {
+          html += '<p class="dim" style="margin-top:.5rem;font-size:.9rem">آخر نتيجة امتحان: ' + lastAttempt.score + '/' + lastAttempt.total + ' — ' + fmtDate(lastAttempt.createdAt) + '</p>';
+        }
+        html += '</div>';
+      } else {
+        html += '<p class="dim" style="margin-top:.5rem;font-size:.9rem">مفيش اشتراكات مفعّلة لحد دلوقتي.</p>';
+      }
+      html += '<h3 style="margin-top:1.25rem;font-weight:800">الحصص المباشرة</h3>'
+        + '<p class="dim" style="margin-top:.5rem;font-size:.9rem">مفيش حصص مباشرة شغالة أو مجدولة دلوقتي.</p></section>'
+        + '<section class="card" style="padding:1.25rem"><div class="row-between"><h3 style="font-weight:800">أحدث الإشعارات</h3>'
+        + '<button class="accent" style="font-size:.9rem;font-weight:600" data-act="tab" data-t="notifications">كل الإشعارات ←</button></div><ul style="margin-top:.75rem">';
+      st.notifications.slice(0, 3).forEach(function (n) {
+        html += '<li style="border-bottom:1px solid var(--border);padding-bottom:.75rem;margin-bottom:.75rem">'
+          + '<p style="font-size:.9rem;font-weight:700">' + esc(n.title) + '</p>'
+          + '<p class="dim clamp2" style="margin-top:.15rem;font-size:.9rem">' + esc(n.body) + '</p>'
+          + '<p class="dim" style="margin-top:.15rem;font-size:.75rem">' + fmtTime(n.createdAt) + '</p></li>';
+      });
+      if (!st.notifications.length) html += '<li class="dim" style="font-size:.9rem">مفيش إشعارات لسه.</li>';
+      html += '</ul></section></div></div>';
+      return html;
+    }
+
+    function dashCourses(st, cat, enrolled) {
+      if (!enrolled) return needEnrollHtml();
+      var open = cat.lectures.filter(function (l) { return l.key === state.openLectureKey; })[0];
+      if (open) return lecturePlayerHtml(open, st, cat);
+      var progress = courseProgress();
+      var html = '<div class="stack-lg">'
+        + '<section class="card" style="padding:1.5rem">'
+        + '<p style="font-size:.9rem;font-weight:600;color:var(--teal)">' + esc(cat.course ? cat.course.subject : "") + '</p>'
+        + '<h2 style="margin-top:.25rem;font-size:1.25rem;font-weight:800">' + esc(cat.course ? cat.course.title : "") + '</h2>'
+        + '<p class="dim" style="margin-top:.25rem;font-size:.9rem">' + esc(cat.course ? cat.course.teacher : "") + ' · ' + esc(cat.course ? cat.course.grade : "") + ' · ' + cat.lectures.length + ' محاضرات</p>'
+        + '<div class="pbar pbar-light" style="margin-top:1rem;max-width:28rem"><div style="width:' + progress + '%"></div></div>'
+        + '<p class="dim" style="margin-top:.5rem;font-size:.9rem">تقدمك: ' + progress + '% — شفت ' + watchedCount() + ' من ' + cat.lectures.length + ' محاضرات</p>'
+        + '</section><ol class="stack">';
+      cat.lectures.forEach(function (l) {
+        var p = st.lectures.filter(function (x) { return x.lectureKey === l.key; })[0];
+        html += '<li><button class="lecture-btn" data-act="open-lecture" data-k="' + esc(l.key) + '">'
+          + '<span class="lec-ic' + (p && p.watched ? " done" : "") + '">' + (p && p.watched ? "✓" : "▶") + '</span>'
+          + '<span style="flex:1;min-width:0"><span class="dim" style="display:block;font-size:.75rem;font-weight:600">' + esc(l.unit) + ' · Lesson ' + l.n + '</span>'
+          + '<span style="display:block;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(l.title) + '</span>'
+          + '<span class="dim" style="display:block;margin-top:.15rem;font-size:.75rem">⏱ ' + esc(l.duration) + (p && p.saved ? " · 🔖 محفوظة" : "") + '</span></span>'
+          + '<span class="pill ' + (p && p.watched ? "pill-done" : "pill-todo") + '">' + (p && p.watched ? "تمت المشاهدة" : "مشاهدة") + '</span>'
+          + '</button></li>';
+      });
+      html += '</ol></div>';
+      return html;
+    }
+
+    function lecturePlayerHtml(lecture, st, cat) {
+      var p = st.lectures.filter(function (x) { return x.lectureKey === lecture.key; })[0];
+      var pl = state.player || { playing: false, elapsed: 0 };
+      var totalSecs = lecture.durationMin * 60;
+      var mm = function (s) { return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
+      var pct = totalSecs > 0 ? (pl.elapsed / totalSecs * 100) : 0;
+      return '<section class="card" style="padding:1.25rem">'
+        + '<button class="accent" style="font-size:.9rem;font-weight:600" data-act="close-lecture">→ رجوع للمحاضرات</button>'
+        + '<p class="dim" style="margin-top:.75rem;font-size:.75rem;font-weight:600">' + esc(lecture.unit) + ' · Lesson ' + lecture.n + ' · ' + esc(cat.course ? cat.course.title : "") + '</p>'
+        + '<h2 style="margin-top:.25rem;font-size:1.25rem;font-weight:800">' + esc(lecture.title) + '</h2>'
+        + '<div class="player"><div class="hero-grid" aria-hidden="true"></div>'
+        + '<p class="player-wm">' + esc(st.profile.name) + ' · @' + esc(st.profile.username) + '</p>'
+        + '<div class="player-stage">'
+        + '<button class="play-btn' + (pl.playing ? "" : " pulse-ring") + '" data-act="toggle-play" aria-label="' + (pl.playing ? "إيقاف مؤقت" : "تشغيل المحاضرة") + '">' + (pl.playing ? "⏸" : "▶") + '</button>'
+        + '<p style="max-width:24rem;font-size:.9rem;line-height:1.7;color:#cbd5e1">' + (pl.playing ? "المحاضرة شغالة دلوقتي…" : "اضغط تشغيل لبدء المحاضرة") + '</p>'
+        + '<p style="font-size:.75rem;color:#94a3b8">قناة ' + esc(cat.course ? cat.course.teacher : "") + ' على يوتيوب · المدة ' + esc(lecture.duration) + '</p>'
+        + '</div><div class="player-track"><div class="track"><div class="fill" style="width:' + pct + '%"></div></div>'
+        + '<p style="margin-top:.4rem;text-align:left;font-size:.75rem;color:#cbd5e1" dir="ltr">' + mm(pl.elapsed) + ' / ' + mm(totalSecs) + '</p></div></div>'
+        + '<div style="margin-top:1rem;display:flex;flex-wrap:wrap;gap:.5rem">'
+        + '<span class="pill pill-done" style="padding:.6rem 1rem;font-size:.9rem">✓ تمت المشاهدة</span>'
+        + '<button class="btn ' + (p && p.saved ? "btn-accent" : "btn-outline") + ' btn-sm" data-act="toggle-save" aria-pressed="' + !!(p && p.saved) + '">🔖 ' + (p && p.saved ? "محفوظة" : "حفظ") + '</button>'
+        + '<button class="btn btn-outline btn-sm" data-act="tab" data-t="ai">🤖 اسأل المساعد الذكي</button>'
+        + '</div>'
+        + '<p class="dim" style="margin-top:.75rem;font-size:.9rem;line-height:1.7">المحاضرة دي مفيهاش ملفات مرفقة أو أسئلة تطبيق منفصلة — الواجب بتاعها موجود في قسم الواجبات، ولو عندك سؤال اسأل المساعد الذكي وهيجاوبك من محتوى الكورس.</p>'
+        + '</section>';
+    }
+
+    function dashHomework(st, cat, enrolled) {
+      if (!enrolled) return needEnrollHtml();
+      var html = '<div class="stack"><h2 style="font-size:1.25rem;font-weight:800">الواجبات</h2>';
+      if (!cat.homework.length) {
+        html += '<p class="empty-box">مفيش واجبات منشورة في الكورس ده لسه.</p>';
+      }
+      cat.homework.forEach(function (hw) {
+        var mine = st.homework.filter(function (h) { return h.assignmentKey === hw.key; });
+        var latest = mine[0];
+        html += '<section class="card" style="padding:1.25rem"><div class="row-between">'
+          + '<h3 style="font-weight:800">' + esc(hw.title) + '</h3>'
+          + '<span class="pill ' + (latest ? "pill-done" : "") + '" style="' + (latest ? "" : "background:rgba(245,158,11,.14);color:#b45309") + '">' + (latest ? "تم التسليم" : "مطلوب") + '</span></div>'
+          + '<p class="dim" style="margin-top:.25rem;font-size:.75rem;font-weight:600">' + esc(hw.lecture) + ' · ' + esc(cat.course ? cat.course.title : "") + (hw.due ? ' · آخر معاد للتسليم: ' + esc(hw.due) : "") + '</p>'
+          + '<p style="margin-top:.75rem;line-height:1.9">' + esc(hw.q) + '</p>';
+        if (latest) {
+          html += '<div class="soft-box" style="margin-top:.75rem"><p class="dim" style="font-size:.75rem;font-weight:700">آخر إجابة سلّمتها — ' + fmtTime(latest.submittedAt) + '</p>'
+            + '<p style="margin-top:.25rem;white-space:pre-wrap;font-size:.9rem;line-height:1.7">' + esc(latest.answer) + '</p>'
+            + (mine.length > 1 ? '<p class="dim" style="margin-top:.25rem;font-size:.75rem">سلّمت الواجب ده ' + mine.length + ' مرات.</p>' : "") + '</div>';
+        }
+        html += '<label class="flabel" style="display:block;margin-top:.75rem" for="hw-' + esc(hw.key) + '">' + (latest ? "عدّل إجابتك وسلّم من جديد" : "اكتب إجابتك") + '</label>'
+          + '<textarea id="hw-' + esc(hw.key) + '" class="input hw-input" data-k="' + esc(hw.key) + '" maxlength="2000" rows="4" placeholder="اكتب إجابتك هنا…">' + esc(state.hwAnswers[hw.key] || "") + '</textarea>'
+          + (state.hwErrors[hw.key] ? '<p class="err" style="margin-top:.25rem">' + esc(state.hwErrors[hw.key]) + '</p>' : "")
+          + '<button class="btn btn-accent btn-sm" style="margin-top:.5rem" data-act="submit-hw" data-k="' + esc(hw.key) + '"' + (state.hwBusy ? " disabled" : "") + '>'
+          + (state.hwBusy ? "جاري التسليم…" : "تسليم الواجب") + '</button></section>';
+      });
+      if (state.hwSubmitError) html += '<p class="err">حصلت مشكلة في التسليم، جرّب تاني.</p>';
+      html += '</div>';
+      return html;
+    }
+
+    function dashExams(st, cat, enrolled) {
+      if (!enrolled) return needEnrollHtml();
+      var questions = state.examQuestions || [];
+      var html = '<div class="stack"><h2 style="font-size:1.25rem;font-weight:800">الامتحانات</h2>';
+      if (!state.examStarted && !state.examResult) {
+        html += '<section class="card" style="padding:1.5rem"><h3 style="font-weight:800">' + esc(cat.exam ? cat.exam.title : "امتحان الكورس") + '</h3>'
+          + '<p class="dim" style="margin-top:.5rem;font-size:.9rem;line-height:1.7">'
+          + (questions.length ? questions.length + " أسئلة اختيارية" : "أسئلة اختيارية")
+          + ' على المحاضرات الثلاثة (تطور تكنولوجيا المعلومات — إزاي الذكاء الاصطناعي بيشتغل — الذكاء الاصطناعي في حياتنا والصناعة). الاختياري بيتصحح تلقائيًا على السيرفر والنتيجة بتظهر فورًا.</p>';
+        if (state.examError) html += '<p class="err" style="margin-top:.5rem">مش قادرين نحمّل أسئلة الامتحان دلوقتي، جرّب تاني كمان شوية.</p>';
+        html += '<button class="btn btn-accent" style="margin-top:1rem" data-act="start-exam"' + (state.examLoading || !questions.length ? " disabled" : "") + '>'
+          + (state.examLoading ? "جاري التحميل…" : "ابدأ الامتحان") + '</button></section>';
+      } else if (state.examStarted && !state.examResult) {
+        html += '<form id="exam-form" class="stack">';
+        questions.forEach(function (q, qi) {
+          html += '<fieldset class="card" style="padding:1.25rem;border:none"><legend style="font-weight:700;padding-inline:.25rem">' + (qi + 1) + '. ' + esc(q.q) + '</legend><div style="margin-top:.5rem;display:grid;gap:.5rem">';
+          q.options.forEach(function (opt, oi) {
+            var sel = state.examAnswers[qi] === oi;
+            html += '<label class="opt-label' + (sel ? " sel" : "") + '"><input type="radio" name="q-' + qi + '" data-qi="' + qi + '" data-oi="' + oi + '"' + (sel ? " checked" : "") + ' />' + esc(opt) + '</label>';
+          });
+          html += '</div></fieldset>';
+        });
+        if (state.examFormError) html += '<p class="err">' + esc(state.examFormError) + '</p>';
+        html += '<button type="submit" class="btn btn-accent" style="justify-self:start;padding-inline:1.5rem"' + (state.examBusy ? " disabled" : "") + '>'
+          + (state.examBusy ? "جاري التصحيح…" : "سلّم الامتحان وشوف النتيجة") + '</button></form>';
+      } else if (state.examResult) {
+        var r = state.examResult;
+        html += '<section class="card" style="padding:1.5rem"><h3 style="font-size:1.125rem;font-weight:800">نتيجتك: ' + r.score + ' من ' + r.total + (r.score === r.total ? ' 🎉 درجة نهائية!' : '') + '</h3>'
+          + '<div class="pbar pbar-light" style="margin-top:.75rem;max-width:28rem"><div style="width:' + (r.total ? r.score / r.total * 100 : 0) + '%;background:linear-gradient(to left,#22d3ee,#2dd4bf)"></div></div>'
+          + '<p class="dim" style="margin-top:.75rem;font-size:.9rem;line-height:1.7">الامتحان اتصحح على السيرفر ونتيجتك اتحفظت في حسابك — هتلاقيها في «نتائجي السابقة» تحت. دي إجاباتك اللي سلّمتها:</p>'
+          + '<div style="margin-top:1rem;display:grid;gap:.75rem">';
+        questions.forEach(function (q, qi) {
+          html += '<div class="soft-box" style="font-size:.9rem"><p style="font-weight:700">' + (qi + 1) + '. ' + esc(q.q) + '</p>'
+            + '<p class="dim" style="margin-top:.25rem">إجابتك: <b style="color:var(--text)">' + esc(q.options[state.examAnswers[qi]] || "—") + '</b></p></div>';
+        });
+        html += '</div><button class="btn btn-outline" style="margin-top:1.25rem" data-act="retry-exam">إعادة المحاولة</button></section>';
+      }
+      html += '<section class="card" style="padding:1.25rem"><h3 style="font-weight:800">نتائجي السابقة</h3>';
+      if (!st.attempts.length) {
+        html += '<p class="dim" style="margin-top:.5rem;font-size:.9rem">لسه مدخلتش أي امتحان — دي هتكون أول مرة.</p>';
+      } else {
+        html += '<ul style="margin-top:.75rem;display:grid;gap:.5rem">';
+        st.attempts.forEach(function (a) {
+          html += '<li class="soft-box row-between" style="font-size:.9rem"><span style="font-weight:700">' + a.score + '/' + a.total + ' — ' + (a.total ? Math.round(a.score / a.total * 100) : 0) + '%</span><span class="dim">' + fmtTime(a.createdAt) + '</span></li>';
+        });
+        html += '</ul>';
+      }
+      html += '</section></div>';
+      return html;
+    }
+
+    function dashLive() {
+      return '<section class="card" style="padding:2rem;text-align:center">'
+        + '<p class="blink" style="font-size:2.25rem;color:#ef4444" aria-hidden="true">◉</p>'
+        + '<h2 style="margin-top:.75rem;font-size:1.25rem;font-weight:800">البث المباشر</h2>'
+        + '<p class="dim" style="margin:.5rem auto 0;max-width:28rem;font-size:.9rem;line-height:1.7">مفيش حصص مباشرة شغالة أو مجدولة دلوقتي. أول ما مستر محمد هاني يعلن عن حصة لايف، هتوصلك إشعار وهتظهر هنا على طول.</p></section>';
+    }
+
+    function dashCommunity(st, cat) {
+      var rooms = cat.rooms;
+      var active = rooms.filter(function (r) { return r.id === state.roomId; })[0] || rooms[0];
+      var html = '<div class="stack"><h2 style="font-size:1.25rem;font-weight:800">المجتمع</h2>'
+        + '<div class="room-tabs" role="tablist" aria-label="غرف المجتمع">';
+      rooms.forEach(function (r) {
+        var on = active && r.id === active.id;
+        html += '<button class="chip ' + (on ? "on" : "off") + '" style="flex-shrink:0" role="tab" aria-selected="' + !!on + '" data-act="room" data-id="' + esc(r.id) + '">' + esc(r.name) + '</button>';
+      });
+      html += '</div>';
+      if (active) html += '<p class="dim" style="font-size:.9rem">' + esc(active.desc) + '</p>';
+      html += '<form class="card" id="post-form" style="padding:1rem">'
+        + '<label class="flabel" for="post-body">اكتب في «' + esc(active ? active.name : "") + '» باسم ' + esc(st.profile.name) + '</label>'
+        + '<textarea id="post-body" class="input" maxlength="500" rows="3" placeholder="شارك سؤال، ملخص محاضرة، أو شجّع زمايلك…">' + esc(state.postDraft) + '</textarea>'
+        + (state.postError ? '<p class="err" style="margin-top:.25rem">' + esc(state.postError) + '</p>' : "")
+        + (state.postSubmitError ? '<p class="err" style="margin-top:.25rem">حصلت مشكلة في النشر، جرّب تاني.</p>' : "")
+        + '<button type="submit" class="btn btn-accent btn-sm" style="margin-top:.5rem"' + (state.postBusy ? " disabled" : "") + '>' + (state.postBusy ? "جاري النشر…" : "انشر") + '</button></form>'
+        + '<div class="stack">';
+      if (state.postsLoading) html += '<p class="dim" style="font-size:.9rem">جاري تحميل الرسايل…</p>';
+      (state.posts || []).forEach(function (p) {
+        html += '<article class="card" style="padding:1rem"><div style="display:flex;align-items:center;gap:.6rem">'
+          + '<span style="display:grid;place-items:center;width:2.25rem;height:2.25rem;border-radius:9999px;background:rgba(37,99,235,.1);font-size:.9rem;font-weight:800;color:var(--accent)">' + esc(p.author.slice(0, 1)) + '</span>'
+          + '<div><p style="font-size:.9rem;font-weight:700">' + esc(p.author) + '</p><p class="dim" style="font-size:.75rem">' + fmtTime(p.createdAt) + '</p></div></div>'
+          + '<p style="margin-top:.6rem;white-space:pre-wrap;line-height:1.9">' + esc(p.body) + '</p></article>';
+      });
+      if (state.posts && !state.posts.length && !state.postsLoading) {
+        html += '<p class="empty-box">الغرفة دي لسه فاضية — كن أول واحد يكتب فيها 👋</p>';
+      }
+      html += '</div></div>';
+      return html;
+    }
+
+    function dashAssistant() {
+      var suggestions = [
+        "إيه أهم أفكار المحاضرة الأولى؟",
+        "اشرحلي الفرق بين البرمجة العادية والذكاء الاصطناعي",
+        "إزاي الذكاء الاصطناعي بيتعلم من البيانات؟",
+        "اديني أمثلة للذكاء الاصطناعي في حياتنا اليومية"
+      ];
+      var chat = state.chat || [];
+      var html = '<div class="stack">'
+        + '<div style="display:flex;align-items:center;gap:.75rem">'
+        + '<span style="display:grid;place-items:center;width:2.75rem;height:2.75rem;border-radius:1rem;background:var(--navy);font-size:1.25rem;color:#fff">🤖</span>'
+        + '<div><h2 style="font-size:1.25rem;font-weight:800">المساعد الذكي</h2><p class="dim" style="font-size:.9rem">بيجاوبك بسياق كورسك، بالعربي أو الإنجليزي، في أي وقت.</p></div></div>'
+        + '<section class="card" style="padding:1rem"><div class="chat-scroll" id="chat-scroll">';
+      if (state.chatLoading) {
+        html += '<p class="dim" style="text-align:center;font-size:.9rem;padding-block:1rem">جاري تحميل المحادثة…</p>';
+      } else if (!chat.length) {
+        html += '<div style="padding-block:1rem;text-align:center"><p style="font-weight:700">أهلًا بيك 👋 اسألني أي حاجة في الكورس</p>'
+          + '<div style="margin-top:1rem;display:flex;flex-wrap:wrap;justify-content:center;gap:.5rem">';
+        suggestions.forEach(function (s) {
+          html += '<button class="sugg" data-act="suggest" data-q="' + esc(s) + '"' + (state.chatBusy ? " disabled" : "") + '>' + esc(s) + '</button>';
+        });
+        html += '</div></div>';
+      }
+      chat.forEach(function (m) {
+        html += '<div class="bubble ' + (m.role === "user" ? "bubble-user" : "bubble-bot") + '">' + esc(m.body) + '</div>';
+      });
+      if (state.chatBusy) html += '<div class="bubble bubble-bot">المساعد بيكتب…</div>';
+      html += '</div>'
+        + '<form id="ai-form" style="margin-top:.75rem;display:flex;gap:.5rem;border-top:1px solid var(--border);padding-top:.75rem">'
+        + '<label class="sr-only" for="ai-input">اسأل المساعد الذكي</label>'
+        + '<input id="ai-input" class="input" style="margin-top:0;flex:1;min-width:0" type="text" maxlength="600" value="' + esc(state.chatDraft) + '" placeholder="اسأل عن أي محاضرة أو فكرة في الكورس…" />'
+        + '<button type="submit" class="btn btn-accent btn-sm" style="flex-shrink:0"' + (state.chatBusy ? " disabled" : "") + '>ابعت</button></form>'
+        + (state.chatError ? '<p class="err" style="margin-top:.5rem">' + esc(state.chatError) + '</p>' : "")
+        + (state.chatFailed ? '<p class="err" style="margin-top:.5rem">المساعد مش متاح دلوقتي، جرّب تاني كمان شوية.</p>' : "")
+        + '</section></div>';
+      return html;
+    }
+
+    function dashNotifications(st) {
+      var html = '<div class="stack"><h2 style="font-size:1.25rem;font-weight:800">الإشعارات</h2>';
+      st.notifications.forEach(function (n) {
+        html += '<article class="card" style="padding:1rem;' + (n.isRead ? "" : "border-color:var(--accent)") + '">'
+          + '<div class="row-between" style="align-items:flex-start"><p style="font-weight:700">' + esc(n.title) + '</p>'
+          + (n.isRead ? "" : '<span style="margin-top:.35rem;width:.625rem;height:.625rem;flex-shrink:0;border-radius:9999px;background:var(--accent)" aria-label="غير مقروء"></span>')
+          + '</div><p class="dim" style="margin-top:.25rem;font-size:.9rem;line-height:1.7">' + esc(n.body) + '</p>'
+          + '<p class="dim" style="margin-top:.25rem;font-size:.75rem">' + fmtTime(n.createdAt) + '</p></article>';
+      });
+      if (!st.notifications.length) html += '<p class="empty-box">مفيش إشعارات لسه.</p>';
+      html += '</div>';
+      return html;
+    }
+
+    function dashSettings(st) {
+      var p = st.profile;
+      var html = '<section class="card" style="padding:1.5rem"><h2 style="font-size:1.25rem;font-weight:800">إعدادات الحساب</h2>'
+        + '<form class="auth-form" id="settings-form">'
+        + '<div><label class="flabel" for="set-name">الاسم</label><input id="set-name" class="input" maxlength="60" type="text" value="' + esc(p.name) + '" /></div>'
+        + '<div><label class="flabel" for="set-username">اسم المستخدم</label><input id="set-username" class="input" maxlength="30" type="text" value="' + esc(p.username) + '" dir="ltr" /></div>'
+        + '<div><label class="flabel" for="set-email">البريد الإلكتروني</label><input id="set-email" class="input" type="email" value="' + esc(p.email) + '" readonly style="background:var(--surface-alt);color:var(--dim)" dir="ltr" /></div>'
+        + '<div><label class="flabel" for="set-phone">رقم الموبايل</label><input id="set-phone" class="input" maxlength="20" type="tel" value="' + esc(p.phone) + '" dir="ltr" /></div>'
+        + '<div><label class="flabel" for="set-parent-phone">رقم ولي الأمر</label><input id="set-parent-phone" class="input" maxlength="20" type="tel" value="' + esc(p.parentPhone) + '" dir="ltr" /></div>'
+        + '<div><label class="flabel" for="set-grade">الصف الدراسي</label><select id="set-grade" class="input">';
+      ALL_GRADES.forEach(function (g) {
+        html += '<option value="' + esc(g) + '"' + (g === p.grade ? " selected" : "") + '>' + g + '</option>';
+      });
+      html += '</select></div>'
+        + '<div><label class="flabel" for="set-bio">نبذة عني</label><textarea id="set-bio" class="input" maxlength="200" rows="3" placeholder="اكتب نبذة قصيرة عنك…">' + esc(p.bio) + '</textarea></div>';
+      if (state.settingsError) html += '<p class="err">' + esc(state.settingsError) + '</p>';
+      if (state.settingsSaveError) html += '<p class="err">حصلت مشكلة في الحفظ، جرّب تاني.</p>';
+      if (state.settingsSaved) html += '<p style="color:var(--teal);font-size:.9rem;font-weight:600">✓ اتحفظت بياناتك.</p>';
+      html += '<div><button type="submit" class="btn btn-accent" style="padding-inline:1.5rem"' + (state.settingsBusy ? " disabled" : "") + '>'
+        + (state.settingsBusy ? "جاري الحفظ…" : "حفظ التغييرات") + '</button></div></form>'
+        + '<div style="margin-top:2rem;border-top:1px solid var(--border);padding-top:1.25rem"><h3 style="font-weight:800">الأمان والجلسات</h3>'
+        + '<ul style="margin-top:.75rem;display:grid;gap:.5rem">'
+        + '<li class="set-row">البريد الإلكتروني للدخول<b dir="ltr">' + esc(p.email) + '</b></li>'
+        + '<li class="set-row">تسجيل الخروج من هذا الجهاز<button type="button" style="font-weight:600;color:var(--red);min-height:2.25rem" data-act="signout">تسجيل الخروج</button></li>'
+        + '<li class="set-row">تحميل التطبيق<b>Android · Windows · iOS</b></li>'
+        + '</ul></div></section>';
+      return html;
+    }
+
+    /* ---------------- in-place landing updates (no full re-render,
+       so scroll-reveal state, counters and focus survive the cycles) --- */
+    function stepPanelInner(s) {
+      return '<span style="display:grid;place-items:center;width:2.75rem;height:2.75rem;border-radius:1rem;background:rgba(255,255,255,.1);font-size:1.125rem">' + s.icon + '</span>'
+        + '<h3 style="margin-top:1rem;font-size:1.25rem;font-weight:800">' + s.title + '</h3>'
+        + '<p style="margin-top:.5rem;line-height:1.9;color:#cbd5e1">' + s.body + '</p>'
+        + '<button class="btn btn-accent" style="margin-top:1.25rem" data-act="go-register">أنشئ حسابك ←</button>';
+    }
+    function updatePathCard() {
+      document.querySelectorAll(".path-step").forEach(function (btn, i) {
+        btn.classList.toggle("on", state.pathStep === i);
+        btn.setAttribute("aria-pressed", String(state.pathStep === i));
+      });
+      var bar = document.querySelector(".path-bar > div");
+      if (bar) bar.style.width = ((state.pathStep + 1) / 3 * 100) + "%";
+    }
+    function updateSteps() {
+      document.querySelectorAll(".step-btn").forEach(function (btn) {
+        var on = Number(btn.getAttribute("data-n")) === state.step;
+        btn.classList.toggle("on", on);
+        btn.setAttribute("aria-pressed", String(on));
+      });
+      var panel = document.querySelector(".step-panel .anim-slide");
+      if (panel) {
+        var s = STEPS.filter(function (x) { return x.n === state.step; })[0] || STEPS[0];
+        panel.innerHTML = stepPanelInner(s);
+        panel.style.animation = "none";
+        void panel.offsetWidth;
+        panel.style.animation = "";
+      }
+    }
+
+    /* ---------------- render + observers ---------------- */
+    var revealObserver = null;
+    var countObserver = null;
+    var revealedKeys = {};
+    function setupObservers() {
+      if (revealObserver) revealObserver.disconnect();
+      if (countObserver) countObserver.disconnect();
+      /* Elements revealed once stay revealed across re-renders. */
+      document.querySelectorAll(".rv[data-rv]").forEach(function (el) {
+        if (revealedKeys[el.getAttribute("data-rv")]) el.classList.add("in");
+      });
+      revealObserver = new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) {
+          if (en.isIntersecting) {
+            en.target.classList.add("in");
+            var k = en.target.getAttribute("data-rv");
+            if (k) revealedKeys[k] = true;
+            revealObserver.unobserve(en.target);
+          }
+        });
+      }, { threshold: 0.05, rootMargin: "0px 0px 500px 0px" });
+      document.querySelectorAll(".rv:not(.in)").forEach(function (el) { revealObserver.observe(el); });
+      /* Safety net: reveal anything already near the viewport even if an
+         observer callback was missed during a fast scroll / capture. */
+      setTimeout(function () {
+        document.querySelectorAll(".rv:not(.in)").forEach(function (el) {
+          var r = el.getBoundingClientRect();
+          if (r.top < window.innerHeight + 1200 && r.bottom > -1200) {
+            el.classList.add("in");
+            var k = el.getAttribute("data-rv");
+            if (k) revealedKeys[k] = true;
+          }
+        });
+      }, 900);
+      countObserver = new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) {
+          if (!en.isIntersecting) return;
+          countObserver.unobserve(en.target);
+          var end = Number(en.target.getAttribute("data-count")) || 0;
+          var t0 = performance.now(), dur = 1100;
+          var tick = function (t) {
+            var p = Math.min((t - t0) / dur, 1);
+            en.target.textContent = String(Math.round(end * (1 - Math.pow(1 - p, 3))));
+            if (p < 1) requestAnimationFrame(tick);
+          };
+          requestAnimationFrame(tick);
+        });
+      }, { threshold: 0.4 });
+      document.querySelectorAll("[data-count]").forEach(function (el) { countObserver.observe(el); });
+    }
+    function render() {
+      stopPlayerTimer();
+      if (state.view === "landing") appEl.innerHTML = renderLanding();
+      else if (state.view === "auth") appEl.innerHTML = renderAuth();
+      else appEl.innerHTML = renderDashboard();
+      setupObservers();
+      var cs = document.getElementById("chat-scroll");
+      if (cs) cs.scrollTop = cs.scrollHeight;
+      if (state.player && state.player.playing) startPlayerTimer();
+    }
+
+    /* ---------------- player timer ---------------- */
+    function stopPlayerTimer() {
+      if (state.player && state.player.timer) {
+        clearInterval(state.player.timer);
+        state.player.timer = null;
+      }
+    }
+    function refreshPlayerDom() {
+      var pane = appEl.querySelector("[data-tabpane]");
+      if (!pane || state.tab !== "courses" || !state.openLectureKey || !state.student || !state.catalog) return;
+      var open = state.catalog.lectures.filter(function (l) { return l.key === state.openLectureKey; })[0];
+      if (!open) return;
+      pane.innerHTML = lecturePlayerHtml(open, state.student, state.catalog);
+    }
+    function startPlayerTimer() {
+      stopPlayerTimer();
+      if (!state.player) return;
+      state.player.timer = setInterval(function () {
+        if (!state.player || !state.player.playing) return;
+        var open = state.catalog && state.catalog.lectures.filter(function (l) { return l.key === state.openLectureKey; })[0];
+        if (!open) return;
+        state.player.elapsed = Math.min(state.player.elapsed + 15, open.durationMin * 60);
+        refreshPlayerDom();
+      }, 500);
+    }
+
+    /* ---------------- navigation helpers ---------------- */
+    function scrollToId(id) {
+      var el = document.getElementById(id);
+      if (el) el.scrollIntoView({ behavior: "smooth" });
+    }
+    function goAuth(mode) {
+      state.authMode = mode;
+      state.authError = "";
+      state.confirmSent = false;
+      state.view = "auth";
+      render();
+      window.scrollTo({ top: 0 });
+    }
+    function goEnter() {
+      if (state.session) {
+        state.view = "dashboard";
+        state.tab = "home";
+        render();
+        window.scrollTo({ top: 0 });
+        if (!state.student && !state.studentLoading) loadStudent();
+      } else {
+        goAuth("login");
+      }
+    }
+    function handleSignedIn(session) {
+      state.session = session;
+      state.view = "dashboard";
+      state.tab = "home";
+      render();
+      window.scrollTo({ top: 0 });
+      loadStudent();
+    }
+    function doSignOut() {
+      signOutRemote().then(function () {
+        state.session = null;
+        state.student = null;
+        state.view = "landing";
+        render();
+        window.scrollTo({ top: 0 });
+      });
+    }
+    function doEnroll() {
+      if (!state.session) { goAuth("register"); return; }
+      if (!state.catalog || !state.catalog.pkg || state.enrollBusy) return;
+      state.enrollBusy = true;
+      state.enrollError = false;
+      render();
+      enrollPackage(state.session.userId, state.catalog.pkg.id).then(function () {
+        state.enrollBusy = false;
+        return loadStudent();
+      }).catch(function () {
+        state.enrollBusy = false;
+        state.enrollError = true;
+        render();
+      });
+    }
+    function setTab(tab) {
+      state.tab = tab;
+      if (tab !== "courses") { state.openLectureKey = null; stopPlayerTimer(); }
+      render();
+      if (tab === "notifications" && state.student && state.student.unread > 0) {
+        markAllNotificationsRead(state.student.userId).then(function () { loadStudent(); }).catch(function () {});
+      }
+      if (tab === "exams" && isEnrolled()) loadExamQuestions();
+      if (tab === "community") loadPosts();
+      if (tab === "ai") loadChat();
+    }
+    function loadExamQuestions() {
+      if (!state.catalog || !state.catalog.exam || state.examQuestions || state.examLoading) return;
+      state.examLoading = true;
+      state.examError = false;
+      fetchExamQuestions(state.catalog.exam.id).then(function (qs) {
+        state.examQuestions = qs;
+        state.examLoading = false;
+      }).catch(function () {
+        state.examLoading = false;
+        state.examError = true;
+      }).then(function () { if (state.view === "dashboard" && state.tab === "exams") render(); });
+    }
+    function activeRoomId() {
+      var rooms = state.catalog ? state.catalog.rooms : [];
+      var active = rooms.filter(function (r) { return r.id === state.roomId; })[0] || rooms[0];
+      return active ? active.id : null;
+    }
+    function loadPosts() {
+      var room = activeRoomId();
+      if (!room) return;
+      state.postsLoading = true;
+      state.posts = null;
+      render();
+      fetchPosts(room).then(function (posts) {
+        state.posts = posts;
+        state.postsLoading = false;
+      }).catch(function () {
+        state.posts = [];
+        state.postsLoading = false;
+      }).then(function () { if (state.view === "dashboard" && state.tab === "community") render(); });
+    }
+    function loadChat() {
+      if (!state.student || state.chat || state.chatLoading) return;
+      state.chatLoading = true;
+      render();
+      fetchChat(state.student.userId).then(function (msgs) {
+        state.chat = msgs;
+        state.chatLoading = false;
+      }).catch(function () {
+        state.chat = [];
+        state.chatLoading = false;
+      }).then(function () { if (state.view === "dashboard" && state.tab === "ai") render(); });
+    }
+    function askAssistant(message) {
+      if (!state.student || state.chatBusy) return;
+      state.chatBusy = true;
+      state.chatFailed = false;
+      state.chatError = "";
+      state.chatDraft = "";
+      if (!state.chat) state.chat = [];
+      state.chat.push({ id: "tmp-u-" + Date.now(), role: "user", body: message });
+      render();
+      var uid = state.student.userId;
+      logChat(uid, "user", message).catch(function () {});
+      var reply = assistantReply(message);
+      setTimeout(function () {
+        state.chat.push({ id: "tmp-a-" + Date.now(), role: "assistant", body: reply });
+        state.chatBusy = false;
+        render();
+        logChat(uid, "assistant", reply).catch(function () {});
+      }, 450);
+    }
+    function openLecture(key) {
+      state.openLectureKey = key;
+      state.player = { playing: false, elapsed: 0, timer: null };
+      render();
+      var st = state.student, cat = state.catalog;
+      if (!st || !cat) return;
+      var lecture = cat.lectures.filter(function (l) { return l.key === key; })[0];
+      var p = st.lectures.filter(function (x) { return x.lectureKey === key; })[0];
+      if (lecture && !(p && p.watched)) {
+        upsertProgress(st.userId, lecture.id, true, p ? p.saved : false)
+          .then(function () { loadStudent(); }).catch(function () {});
+      }
+    }
+
+    /* ---------------- global click delegation ---------------- */
+    document.addEventListener("click", function (ev) {
+      var target = ev.target.closest("[data-act]");
+      if (!target) return;
+      var act = target.getAttribute("data-act");
+      if (act === "theme") {
+        state.theme = state.theme === "dark" ? "light" : "dark";
+        document.documentElement.setAttribute("data-theme", state.theme);
+        try { localStorage.setItem("myacademy.theme", state.theme); } catch (e) {}
+        render();
+      } else if (act === "scroll") {
+        scrollToId(target.getAttribute("data-to"));
+      } else if (act === "to-top-link") {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } else if (act === "go-login") {
+        goAuth("login");
+      } else if (act === "go-register") {
+        goAuth("register");
+      } else if (act === "enter") {
+        goEnter();
+      } else if (act === "back-landing") {
+        state.view = "landing";
+        render();
+        window.scrollTo({ top: 0 });
+      } else if (act === "relogin") {
+        state.session = null;
+        saveSession(null);
+        goAuth("login");
+      } else if (act === "signout") {
+        doSignOut();
+      } else if (act === "auth-mode") {
+        state.authMode = target.getAttribute("data-m");
+        state.authError = "";
+        render();
+      } else if (act === "confirm-to-login") {
+        state.confirmSent = false;
+        state.authMode = "login";
+        state.authError = "";
+        render();
+      } else if (act === "path-step") {
+        state.pathStep = Number(target.getAttribute("data-i"));
+        updatePathCard();
+      } else if (act === "step") {
+        state.step = Number(target.getAttribute("data-n"));
+        state.stepAuto = false;
+        updateSteps();
+      } else if (act === "stage") {
+        state.stage = target.getAttribute("data-s");
+        render();
+      } else if (act === "subject") {
+        state.subject = target.getAttribute("data-s");
+        render();
+      } else if (act === "faq") {
+        var fi = Number(target.getAttribute("data-i"));
+        state.openFaq = state.openFaq === fi ? -1 : fi;
+        document.querySelectorAll(".faq-item").forEach(function (item, idx) {
+          var open = idx === state.openFaq;
+          var btn = item.querySelector(".faq-q");
+          var body = item.querySelector(".faq-a");
+          var arrow = item.querySelector(".faq-arrow");
+          if (btn) btn.setAttribute("aria-expanded", String(open));
+          if (body) body.classList.toggle("open", open);
+          if (arrow) arrow.classList.toggle("open", open);
+        });
+      } else if (act === "enroll-landing" || act === "enroll-dash") {
+        doEnroll();
+      } else if (act === "tab") {
+        setTab(target.getAttribute("data-t"));
+      } else if (act === "open-lecture") {
+        openLecture(target.getAttribute("data-k"));
+      } else if (act === "close-lecture") {
+        state.openLectureKey = null;
+        stopPlayerTimer();
+        render();
+      } else if (act === "toggle-play") {
+        if (!state.player) state.player = { playing: false, elapsed: 0, timer: null };
+        state.player.playing = !state.player.playing;
+        if (state.player.playing) startPlayerTimer(); else stopPlayerTimer();
+        refreshPlayerDom();
+      } else if (act === "toggle-save") {
+        var st = state.student, cat = state.catalog;
+        if (!st || !cat) return;
+        var lecture = cat.lectures.filter(function (l) { return l.key === state.openLectureKey; })[0];
+        var p = st.lectures.filter(function (x) { return x.lectureKey === state.openLectureKey; })[0];
+        if (!lecture) return;
+        upsertProgress(st.userId, lecture.id, p ? p.watched : true, !(p && p.saved))
+          .then(function () { loadStudent(); }).catch(function () {});
+      } else if (act === "submit-hw") {
+        var key = target.getAttribute("data-k");
+        var ta = document.getElementById("hw-" + key);
+        var answer = ta ? ta.value.trim() : "";
+        if (!answer) {
+          state.hwErrors[key] = "اكتب إجابتك الأول قبل التسليم.";
+          render();
+          return;
+        }
+        state.hwErrors[key] = "";
+        state.hwBusy = true;
+        state.hwSubmitError = false;
+        render();
+        submitHomeworkAnswer(state.student.userId, key, answer).then(function () {
+          state.hwBusy = false;
+          state.hwAnswers[key] = "";
+          loadStudent();
+        }).catch(function () {
+          state.hwBusy = false;
+          state.hwSubmitError = true;
+          render();
+        });
+      } else if (act === "start-exam") {
+        state.examAnswers = (state.examQuestions || []).map(function () { return -1; });
+        state.examStarted = true;
+        state.examFormError = "";
+        render();
+      } else if (act === "retry-exam") {
+        state.examResult = null;
+        state.examStarted = false;
+        state.examAnswers = [];
+        render();
+      } else if (act === "room") {
+        state.roomId = target.getAttribute("data-id");
+        state.postError = "";
+        state.postSubmitError = false;
+        loadPosts();
+      } else if (act === "suggest") {
+        askAssistant(target.getAttribute("data-q"));
+      }
+    });
+
+    /* keep textarea / input drafts across re-renders */
+    document.addEventListener("input", function (ev) {
+      var el = ev.target;
+      var authIds = { "auth-name": "name", "auth-username": "username", "auth-email": "email", "auth-password": "password", "auth-phone": "phone", "auth-parent-phone": "parentPhone", "auth-grade": "grade" };
+      if (el.id && authIds[el.id]) {
+        state.authDraft[authIds[el.id]] = el.value;
+        return;
+      }
+      if (el.id === "teacher-search") {
+        state.teacherQuery = el.value;
+        var pos = el.selectionStart;
+        render();
+        var again = document.getElementById("teacher-search");
+        if (again) { again.focus(); try { again.setSelectionRange(pos, pos); } catch (e) {} }
+      } else if (el.classList && el.classList.contains("hw-input")) {
+        state.hwAnswers[el.getAttribute("data-k")] = el.value;
+      } else if (el.id === "post-body") {
+        state.postDraft = el.value;
+      } else if (el.id === "ai-input") {
+        state.chatDraft = el.value;
+      } else if (el.type === "radio" && el.name && el.name.indexOf("q-") === 0) {
+        var qi = Number(el.getAttribute("data-qi"));
+        var oi = Number(el.getAttribute("data-oi"));
+        state.examAnswers[qi] = oi;
+        render();
+      }
+    });
+
+    /* forms */
+    document.addEventListener("submit", function (ev) {
+      var form = ev.target;
+      if (form.id === "auth-form") {
+        ev.preventDefault();
+        if (state.authBusy) return;
+        var email = (document.getElementById("auth-email").value || "").trim();
+        var password = document.getElementById("auth-password").value || "";
+        state.authError = "";
+        if (state.authMode === "login") {
+          if (!email || !password) { state.authError = "اكتب إيميلك وكلمة المرور الأول."; render(); return; }
+          state.authBusy = true;
+          render();
+          signIn(email, password).then(function (session) {
+            state.authBusy = false;
+            handleSignedIn(session);
+          }).catch(function (e) {
+            state.authBusy = false;
+            state.authError = authErrorText(e);
+            render();
+          });
+        } else {
+          var fullName = (document.getElementById("auth-name").value || "").trim();
+          var username = (document.getElementById("auth-username").value || "").trim().replace(/^@/, "");
+          var phone = (document.getElementById("auth-phone").value || "").trim();
+          var parentPhone = (document.getElementById("auth-parent-phone").value || "").trim();
+          var grade = document.getElementById("auth-grade").value;
+          if (!fullName || !username || !email || !phone) {
+            state.authError = "الاسم واسم المستخدم والإيميل ورقم الموبايل مطلوبين.";
+            render();
+            return;
+          }
+          if (password.length < 6) {
+            state.authError = "كلمة المرور لازم تكون 6 حروف على الأقل.";
+            render();
+            return;
+          }
+          state.authBusy = true;
+          render();
+          signUp({ fullName: fullName, username: username, email: email, password: password, phone: phone, parentPhone: parentPhone, grade: grade })
+            .then(function (r) {
+              state.authBusy = false;
+              if (r.session) {
+                handleSignedIn(r.session);
+              } else {
+                state.confirmEmail = email;
+                state.confirmSent = true;
+                render();
+              }
+            }).catch(function (e) {
+              state.authBusy = false;
+              state.authError = authErrorText(e);
+              render();
+            });
+        }
+      } else if (form.id === "exam-form") {
+        ev.preventDefault();
+        if (state.examAnswers.some(function (a) { return a < 0; })) {
+          state.examFormError = "جاوب على كل الأسئلة الأول قبل ما تسلّم.";
+          render();
+          return;
+        }
+        state.examFormError = "";
+        state.examBusy = true;
+        render();
+        var byId = {};
+        (state.examQuestions || []).forEach(function (q, i) { byId[q.id] = state.examAnswers[i] != null ? state.examAnswers[i] : -1; });
+        submitExamRpc(state.catalog.exam.id, byId).then(function (r) {
+          state.examBusy = false;
+          state.examResult = r;
+          state.examStarted = false;
+          render();
+          loadStudent();
+        }).catch(function () {
+          state.examBusy = false;
+          state.examFormError = "حصلت مشكلة في التسليم، جرّب تاني.";
+          render();
+        });
+      } else if (form.id === "post-form") {
+        ev.preventDefault();
+        var body = (document.getElementById("post-body").value || "").trim();
+        if (!body) { state.postError = "اكتب رسالتك الأول."; render(); return; }
+        state.postError = "";
+        state.postSubmitError = false;
+        state.postBusy = true;
+        render();
+        addPost(state.student.userId, activeRoomId(), body).then(function () {
+          state.postBusy = false;
+          state.postDraft = "";
+          loadPosts();
+        }).catch(function () {
+          state.postBusy = false;
+          state.postSubmitError = true;
+          render();
+        });
+      } else if (form.id === "ai-form") {
+        ev.preventDefault();
+        var msg = (document.getElementById("ai-input").value || "").trim();
+        if (!msg) { state.chatError = "اكتب سؤالك الأول."; render(); return; }
+        askAssistant(msg);
+      } else if (form.id === "settings-form") {
+        ev.preventDefault();
+        var name = (document.getElementById("set-name").value || "").trim();
+        var uname = (document.getElementById("set-username").value || "").trim().replace(/^@/, "");
+        if (!name || !uname) {
+          state.settingsError = "الاسم واسم المستخدم مطلوبين.";
+          render();
+          return;
+        }
+        state.settingsError = "";
+        state.settingsSaved = false;
+        state.settingsSaveError = false;
+        state.settingsBusy = true;
+        render();
+        updateProfile(state.student.userId, {
+          full_name: name,
+          username: uname,
+          grade: document.getElementById("set-grade").value,
+          bio: (document.getElementById("set-bio").value || "").trim(),
+          phone: (document.getElementById("set-phone").value || "").trim(),
+          parent_phone: (document.getElementById("set-parent-phone").value || "").trim()
+        }).then(function () {
+          state.settingsBusy = false;
+          state.settingsSaved = true;
+          render();
+          loadStudent();
+        }).catch(function (e) {
+          state.settingsBusy = false;
+          if (e instanceof Error && /username|duplicate|23505/i.test(e.message)) {
+            state.settingsError = "اسم المستخدم ده مستخدم قبل كده — جرّب اسم تاني.";
+          } else {
+            state.settingsSaveError = true;
+          }
+          render();
+        });
+      }
+    });
+
+    /* ---------------- scroll chrome ---------------- */
+    var toTopBtn = document.getElementById("to-top");
+    toTopBtn.addEventListener("click", function () { window.scrollTo({ top: 0, behavior: "smooth" }); });
+    window.addEventListener("scroll", function () {
+      var max = document.documentElement.scrollHeight - window.innerHeight;
+      var pct = max > 0 ? Math.min(window.scrollY / max, 1) : 0;
+      document.getElementById("scroll-progress").style.width = (pct * 100) + "%";
+      toTopBtn.style.display = window.scrollY > 600 ? "grid" : "none";
+      var header = document.getElementById("site-header");
+      if (header) header.classList.toggle("scrolled", window.scrollY > 8);
+    }, { passive: true });
+
+    /* ---------------- auto-cycling panels (paused for reduced motion) ---------------- */
+    var reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    function userIsTyping() {
+      var a = document.activeElement;
+      return !!(a && /INPUT|TEXTAREA|SELECT/.test(a.tagName));
+    }
+    if (!reducedMotion) {
+      setInterval(function () {
+        if (state.view === "landing" && !userIsTyping()) {
+          state.pathStep = (state.pathStep + 1) % 3;
+          updatePathCard();
+        }
+      }, 2800);
+      setInterval(function () {
+        if (state.view === "landing" && state.stepAuto && !userIsTyping()) {
+          state.step = (state.step % STEPS.length) + 1;
+          updateSteps();
+        }
+      }, 5000);
+    }
+
+    /* ---------------- boot ---------------- */
+    render();
+    currentSession().then(function (s) {
+      state.session = s;
+      render();
+      if (s) loadStudent();
+    });
+    loadCatalog();
+    </script>
+  <script>
+// MyAcademy PWA: service worker + install prompt
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
+}
+(function () {
+  let deferred = null;
+  const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  const standalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
+  if (standalone) return;
+  const bar = document.createElement('div');
+  bar.dir = 'rtl';
+  bar.style.cssText = 'position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:9999;background:#0b3b39;color:#fff;padding:10px 14px;border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.35);display:none;align-items:center;gap:10px;font-family:inherit;max-width:92vw;';
+  bar.innerHTML = '<span style="font-size:14px">📲 ثبّت منصة MyAcademy كتطبيق على موبايلك</span>' +
+    '<button id="pwa-install-btn" style="background:#f5b942;color:#0b3b39;border:0;border-radius:10px;padding:8px 14px;font-weight:700;cursor:pointer">تثبيت</button>' +
+    '<button id="pwa-install-close" style="background:transparent;color:#fff;border:0;font-size:18px;cursor:pointer;line-height:1">✕</button>';
+  document.body.appendChild(bar);
+  const show = () => { if (!localStorage.getItem('pwa-dismissed')) bar.style.display = 'flex'; };
+  bar.querySelector('#pwa-install-close').onclick = () => { bar.style.display = 'none'; localStorage.setItem('pwa-dismissed', '1'); };
+  bar.querySelector('#pwa-install-btn').onclick = async () => {
+    if (deferred) { deferred.prompt(); await deferred.userChoice; deferred = null; bar.style.display = 'none'; }
+    else if (isIOS) { alert('لتثبيت التطبيق: اضغط زر المشاركة ⤴️ ثم اختر «إضافة إلى الشاشة الرئيسية»'); }
+  };
+  window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferred = e; show(); });
+  if (isIOS) setTimeout(show, 2500);
+})();
+</script>
+</body>
+</html>

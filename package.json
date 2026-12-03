@@ -1,0 +1,1 @@
+{"description":"MyAcademy learning platform — static frontend served by a tiny Node server. Accounts and data live on Supabase.","engines":{"node":">=18"},"name":"myacademy","private":true,"scripts":{"start":"node server.js"},"version":"1.0.0"}
